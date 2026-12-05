@@ -5,13 +5,6 @@ import { ArrayStrip } from "../ArrayStrip";
 import { fieldsFor, gradeAnswer, type Field, type Question } from "@/lib/questions";
 import type { ReviewReason } from "@/lib/practice";
 
-const LEVEL_TINT: Record<number, string> = {
-  1: "var(--color-low)",
-  2: "var(--color-found)",
-  3: "var(--color-high)",
-  4: "var(--color-warn)",
-};
-
 const REPEAT_NOTE: Record<ReviewReason, string> = {
   wrong: "You missed this one earlier. Try it again.",
   retry: "You needed a second try last time. Let's see it first time.",
@@ -61,7 +54,7 @@ export function QuestionCard({ question: q, isRepeat, repeatReason, tries, elaps
       aria-labelledby="q-text"
     >
       <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
-        <span className="rounded-md px-2.5 py-0.5 font-bold text-white" style={{ background: LEVEL_TINT[q.level] }}>
+        <span className="rounded-md bg-action-soft px-2.5 py-0.5 font-semibold text-action-strong">
           Level {q.level}
         </span>
         <span className="font-bold text-muted">{q.levelName}</span>

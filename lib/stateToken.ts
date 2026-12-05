@@ -1,8 +1,12 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { RunState } from "./types";
 
-// In production set STATE_SECRET. Without it, a per-process secret is used,
-// so tokens stop verifying after a restart (the learner just starts a new run).
+// STATE_SECRET must be set in production and be the same on every server
+// instance, or a run started on one instance can't be continued on another.
+// Without it (local dev, tests) a per-process secret is used.
+if (!process.env.STATE_SECRET && process.env.NODE_ENV === "production") {
+  console.error("[tutor] STATE_SECRET is not set: runs may fail to verify across server instances.");
+}
 const SECRET = process.env.STATE_SECRET || randomBytes(32).toString("hex");
 
 const sign = (payload: string) => createHmac("sha256", SECRET).update(payload).digest("base64url");

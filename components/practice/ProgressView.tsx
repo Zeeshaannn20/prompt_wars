@@ -18,11 +18,11 @@ export function ProgressView() {
 
   return (
     <div className="grid gap-6">
-      <section className="whiteboard">
+      <section className="card">
         <div className="flex flex-wrap items-center gap-6 p-6 sm:p-8">
           <MasteryRing value={a.mastered} total={a.total} />
           <div className="min-w-[16rem] flex-1">
-            <p className="font-hand m-0 text-2xl font-bold leading-none text-action">{rankFor(a).toLowerCase()}</p>
+            <p className="m-0 text-sm font-semibold text-action">{rankFor(a)}</p>
             <h1 className="m-0 mt-2 text-[2rem] font-bold leading-tight sm:text-[2.4rem]">
               {a.mastered} of {a.total} questions mastered
             </h1>
@@ -201,11 +201,11 @@ function MasteryRing({ value, total }: { value: number; total: number }) {
       <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" role="img" aria-label={`${value} of ${total} mastered`}>
         <defs>
           <linearGradient id="ring-grad" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0%" stopColor="var(--color-action)" />
-            <stop offset="100%" stopColor="var(--color-action)" />
+            <stop offset="0%" stopColor="var(--color-found-fill)" />
+            <stop offset="100%" stopColor="var(--color-found-fill)" />
           </linearGradient>
         </defs>
-        <circle cx="60" cy="60" r={r} fill="none" stroke="var(--color-paper)" strokeWidth="12" />
+        <circle cx="60" cy="60" r={r} fill="none" stroke="var(--color-subtle)" strokeWidth="12" />
         <circle
           cx="60"
           cy="60"
@@ -213,7 +213,7 @@ function MasteryRing({ value, total }: { value: number; total: number }) {
           fill="none"
           stroke="url(#ring-grad)"
           strokeWidth="12"
-          strokeLinecap="round"
+          strokeLinecap={value > 0 ? "round" : "butt"}
           strokeDasharray={`${Math.max(filled, value ? 1 : 0)} ${c}`}
           className="motion-safe:transition-[stroke-dasharray] motion-safe:duration-700"
         />

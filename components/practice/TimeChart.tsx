@@ -5,9 +5,9 @@ import { formatMs, type AttemptRecord } from "@/lib/practice";
 import { QUESTION_BY_ID } from "@/lib/questions";
 
 const OUTCOME = {
-  correct: { label: "Right first time", fill: "var(--color-found)" },
+  correct: { label: "Right first time", fill: "var(--color-found-fill)" },
   "correct-after-retry": { label: "Right on second try", fill: "var(--color-mid-ring)" },
-  wrong: { label: "Wrong", fill: "var(--color-warn)" },
+  wrong: { label: "Wrong", fill: "var(--color-warn-fill)" },
 } as const;
 
 const W = 720;

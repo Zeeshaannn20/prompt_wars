@@ -88,3 +88,10 @@ describe("signed state", () => {
     expect(decodeState(`${p}.${s}x`)).toBeNull();
   });
 });
+
+describe("final-answer-only phrasings get the clarifying question", () => {
+  it.each(["It's at index 5.", "The answer is index 5", "It is at index 5."])("%s", async (t) => {
+    const r = await runTurn(newRun(), t);
+    expect(r.replies[0].kind).toBe("clarify");
+  });
+});

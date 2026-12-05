@@ -6,6 +6,7 @@ import { ArrayStrip } from "../ArrayStrip";
 import { TraceSteps } from "../TraceSteps";
 import { SearchStage } from "./SearchStage";
 import { ABSENT_DEMO, FOUND_DEMO, RULES, SECTION_START, SECTIONS, SLIDES, type Slide } from "@/lib/lesson";
+import { recordLessonSlide } from "@/lib/lessonStore";
 
 export function LessonView() {
   const [index, setIndex] = useState(0);
@@ -26,61 +27,66 @@ export function LessonView() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // Save how far the learner got, for the dashboard.
+  useEffect(() => {
+    recordLessonSlide(index, SLIDES.length);
+  }, [index]);
+
   const showIntro = slide.kind === "beat" ? slide.beat === 0 : false;
   const starts = SECTIONS.map((s) => SECTION_START[s.id]);
-  const sectionNo = SECTIONS.findIndex((s) => s.id === section.id) + 1;
+  const pct = Math.round(((index + 1) / SLIDES.length) * 100);
 
   return (
     <section aria-labelledby="lesson-title" className="mx-auto w-full max-w-3xl">
-      <nav aria-label="Lesson sections" className="mb-7">
-        <ol className="m-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 text-sm">
-          {SECTIONS.map((s, k) => {
-            const start = starts[k];
-            const end = starts[k + 1] ?? SLIDES.length;
-            const done = index >= end;
-            const current = s.id === slide.section;
-            return (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  onClick={() => setIndex(start)}
-                  aria-current={current ? "step" : undefined}
-                  className={`flex items-center gap-2 py-1 font-semibold ${current ? "text-ink" : done ? "text-muted" : "text-muted/70 hover:text-ink"}`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`flex h-6 w-6 items-center justify-center rounded-full border-2 font-mono text-xs ${
-                      current ? "border-ink bg-ink text-white" : done ? "border-found bg-found text-white" : "border-rule"
+      <div className="mb-6">
+        <div className="mb-3 flex items-center justify-between text-sm">
+          <span className="font-semibold">Lesson</span>
+          <span className="text-muted">{pct}% complete</span>
+        </div>
+        <div className="h-1.5 overflow-hidden rounded-full bg-subtle" aria-hidden="true">
+          <div className="h-full rounded-full bg-action motion-safe:transition-[width] motion-safe:duration-300" style={{ width: `${pct}%` }} />
+        </div>
+        <nav aria-label="Lesson sections" className="mt-3">
+          <ol className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+            {SECTIONS.map((s, k) => {
+              const start = starts[k];
+              const end = starts[k + 1] ?? SLIDES.length;
+              const done = index >= end;
+              const current = s.id === slide.section;
+              return (
+                <li key={s.id}>
+                  <button
+                    type="button"
+                    onClick={() => setIndex(start)}
+                    aria-current={current ? "step" : undefined}
+                    className={`rounded-full px-3 py-1 text-sm font-medium transition-colors ${
+                      current ? "bg-ink text-white" : done ? "bg-found-soft text-found" : "bg-surface text-muted ring-1 ring-rule hover:text-ink"
                     }`}
                   >
-                    {done ? "✓" : k + 1}
-                  </span>
-                  {s.short}
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
+                    {k + 1}. {s.short}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
+      </div>
 
-      <p className="m-0 font-mono text-sm text-muted">
-        Part {sectionNo} of {SECTIONS.length}
-      </p>
-      <h1 id="lesson-title" key={section.id} className="frame-enter m-0 mt-1 text-[2rem] font-bold leading-tight sm:text-[2.5rem]">
+      <h1 id="lesson-title" key={section.id} className="frame-enter m-0 text-[1.75rem] font-bold leading-tight sm:text-[2.2rem]">
         {section.title}
       </h1>
-      {showIntro && section.intro && <p className="mt-3 mb-0 max-w-[62ch] text-lg text-muted">{section.intro}</p>}
+      {showIntro && section.intro && <p className="mt-2 mb-0 max-w-[62ch] text-lg text-muted">{section.intro}</p>}
 
-      <div className="mt-7">
+      <div className="mt-6">
         <SlideBody slide={slide} />
       </div>
 
-      <div className="mt-8 flex items-center justify-between gap-3 border-t-2 border-ink/10 pt-5">
+      <div className="mt-8 flex items-center justify-between gap-3">
         <button type="button" onClick={back} disabled={index === 0} className="btn-quiet px-5 py-2.5">
           Back
         </button>
-        <p className="m-0 font-mono text-sm text-muted">
-          {index + 1} / {SLIDES.length}
+        <p className="m-0 text-sm text-muted">
+          Step {index + 1} of {SLIDES.length}
           <span className="hidden sm:inline"> · arrow keys work</span>
         </p>
         {isLast ? (
@@ -104,8 +110,8 @@ function SlideBody({ slide }: { slide: Slide }) {
     return (
       <div className="frame-enter grid gap-4">
         <p className="m-0 max-w-[62ch] text-lg">
-          Here&apos;s the search for {FOUND_DEMO.target} you just watched, one row per step. This is exactly the kind of trace
-          you&apos;ll write in practice and in exams.
+          Here&apos;s the search for {FOUND_DEMO.target} you just watched, one row per step. This is the trace you&apos;ll write in
+          practice and in exams.
         </p>
         <TraceSteps trace={FOUND_DEMO} />
       </div>
@@ -113,11 +119,11 @@ function SlideBody({ slide }: { slide: Slide }) {
   if (slide.kind === "rules")
     return (
       <div className="frame-enter grid gap-5">
-        <ol className="m-0 grid list-none gap-3 p-0 text-lg">
+        <ol className="m-0 grid list-none gap-3 p-0">
           {RULES.map((r, i) => (
-            <li key={r} className="flex gap-3">
-              <span className="font-hand w-6 shrink-0 text-[1.7rem] font-bold leading-6 text-action" aria-hidden="true">
-                {i + 1}.
+            <li key={r} className="card flex items-start gap-3 p-4 text-lg">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-action-soft text-sm font-bold text-action-strong" aria-hidden="true">
+                {i + 1}
               </span>
               {r}
             </li>
@@ -133,18 +139,12 @@ function SlideBody({ slide }: { slide: Slide }) {
       </div>
     );
   return (
-    <div className="frame-enter grid gap-6 sm:grid-cols-[1fr_auto] sm:items-center">
-      <p className="m-0 max-w-[56ch] text-lg">
-        Next up: 50 questions, from your first mid all the way to rotated arrays. Miss one, lean on a hint, or take a while,
-        and it comes back a little later until it clicks. Your progress page tracks how fast you&apos;re getting.
+    <div className="frame-enter card grid gap-5 p-6">
+      <p className="m-0 max-w-[58ch] text-lg">
+        Next: 50 questions, from your first mid to rotated arrays. Miss one, use a hint, or take a while, and it comes back a
+        little later until it sticks. Your dashboard tracks how you&apos;re improving.
       </p>
-      <div className="sticky -rotate-1 p-5">
-        <p className="font-hand m-0 text-2xl leading-tight">to do:</p>
-        <p className="font-hand m-0 text-2xl leading-tight line-through decoration-2">watch the lesson</p>
-        <p className="font-hand m-0 text-2xl leading-tight">50 questions</p>
-        <p className="font-hand m-0 text-2xl leading-tight">tutor challenge</p>
-      </div>
-      <div className="flex flex-wrap gap-3 sm:col-span-2">
+      <div className="flex flex-wrap gap-3">
         <Link href="/practice" className="btn-primary px-6 py-3">
           Start the 50-question path
         </Link>
@@ -162,18 +162,18 @@ function Outcomes() {
   const last = demo.length - 1;
   return (
     <div className="frame-enter grid gap-3">
-      <Outcome symbol="=" color="var(--color-found)" title="Middle element equals the target" result="Found. Stop here.">
+      <Outcome symbol="=" tone="var(--color-found-fill)" title="Middle element equals the target" result="Found. Stop here.">
         <ArrayStrip size="sm" values={demo} mid={m} found={m} label={`Middle element at index ${m} is the target.`} />
       </Outcome>
-      <Outcome symbol="<" color="var(--color-low)" title="Middle element is smaller than the target" result="Search the right half: low = mid + 1">
+      <Outcome symbol="<" tone="var(--color-action)" title="Middle element is smaller than the target" result="Search the right half: low = mid + 1">
         <ArrayStrip size="sm" values={demo} range={[m + 1, last]} low={m + 1} high={last} label={`Left half ruled out; low moves to ${m + 1}.`} />
       </Outcome>
-      <Outcome symbol=">" color="var(--color-high)" title="Middle element is bigger than the target" result="Search the left half: high = mid - 1">
+      <Outcome symbol=">" tone="var(--color-action)" title="Middle element is bigger than the target" result="Search the left half: high = mid - 1">
         <ArrayStrip size="sm" values={demo} range={[0, m - 1]} low={0} high={m - 1} label={`Right half ruled out; high moves to ${m - 1}.`} />
       </Outcome>
       <Outcome
         symbol="∅"
-        color="var(--color-warn)"
+        tone="var(--color-warn-fill)"
         title="low becomes greater than high"
         result={`Nothing left to search, so the target isn't there. Searching ${ABSENT_DEMO.target} ended with low = ${ABSENT_DEMO.endLow} and high = ${ABSENT_DEMO.endHigh}.`}
       >
@@ -190,11 +190,11 @@ function Outcomes() {
   );
 }
 
-function Outcome({ symbol, color, title, result, children }: { symbol: string; color: string; title: string; result: string; children: React.ReactNode }) {
+function Outcome({ symbol, tone, title, result, children }: { symbol: string; tone: string; title: string; result: string; children: React.ReactNode }) {
   return (
     <div className="card p-4">
       <div className="mb-3 flex items-start gap-3">
-        <span className="sketch flex h-9 w-9 shrink-0 items-center justify-center font-mono text-lg font-bold" style={{ color }} aria-hidden="true">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-base font-bold text-white" style={{ background: tone }} aria-hidden="true">
           {symbol}
         </span>
         <div>

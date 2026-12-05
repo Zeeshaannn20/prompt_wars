@@ -13,13 +13,13 @@ interface ArrayStripProps {
   label: string;
 }
 
-const TAG: Record<Pointer, { text: string; color: string }> = {
-  low: { text: "low", color: "var(--color-low)" },
-  mid: { text: "mid", color: "var(--color-ink)" },
-  high: { text: "high", color: "var(--color-high)" },
+const TAG: Record<Pointer, string> = {
+  low: "bg-action text-white",
+  mid: "bg-ink text-white",
+  high: "bg-action text-white",
 };
 
-/** A small array drawn the whiteboard way: ink boxes, marker pointers, highlighter for mid. */
+/** A static array: blue for the search range, amber for mid, green for found, grey for ruled out. */
 export function ArrayStrip({ values, range, low, high, mid, found, size = "lg", label }: ArrayStripProps) {
   const cell = size === "lg" ? "3.75rem" : "2.75rem";
   const hasPointers = low !== undefined || high !== undefined || mid !== undefined;
@@ -39,26 +39,25 @@ export function ArrayStrip({ values, range, low, high, mid, found, size = "lg", 
           const out = range ? i < range[0] || i > range[1] || range[0] > range[1] : false;
           const isFound = found === i;
           const isMid = mid === i && !isFound;
-          const color = isFound ? "var(--color-found)" : out ? "var(--color-out)" : "var(--color-ink)";
+          let tone = "border-rule bg-surface text-ink";
+          if (out) tone = "cell-out border-rule bg-subtle text-out line-through decoration-out/60";
+          if (isMid) tone = "border-mid-ring bg-mid-ring text-ink";
+          if (isFound) tone = "border-found-fill bg-found-fill text-ink";
           return (
             <div key={i} className="flex flex-col items-center gap-1">
-              <div className="relative w-full">
-                {isMid && <span className="absolute -inset-x-0.5 inset-y-1 -rotate-2 rounded-sm bg-mid-ring/80" />}
-                <div
-                  className={`relative flex aspect-square w-full items-center justify-center rounded-md border-2 font-mono font-bold ${
-                    out ? "cell-out line-through decoration-out/70" : ""
-                  } ${isFound ? "bg-found-soft" : ""} ${size === "lg" ? "text-[clamp(0.8rem,3.4vw,1.3rem)]" : "text-[clamp(0.72rem,2.8vw,1rem)]"}`}
-                  style={{ color, borderColor: color }}
-                >
-                  {v}
-                </div>
+              <div
+                className={`flex aspect-square w-full items-center justify-center rounded-lg border-2 font-bold ${tone} ${
+                  size === "lg" ? "text-[clamp(0.8rem,3.4vw,1.25rem)]" : "text-[clamp(0.72rem,2.8vw,0.98rem)]"
+                }`}
+              >
+                {v}
               </div>
-              <span className="font-mono text-[0.7rem] leading-none text-muted">{i}</span>
+              <span className="text-[0.7rem] leading-none text-muted">{i}</span>
               {hasPointers && (
-                <div className="flex min-h-[1.3rem] flex-col items-center">
+                <div className="flex min-h-[1.2rem] flex-col items-center gap-0.5">
                   {pointersAt(i).map((p) => (
-                    <span key={p} className="font-hand text-lg font-bold leading-none" style={{ color: TAG[p].color }}>
-                      {TAG[p].text}
+                    <span key={p} className={`rounded px-1 text-[0.65rem] font-bold leading-[1.1rem] ${TAG[p]}`}>
+                      {p}
                     </span>
                   ))}
                 </div>

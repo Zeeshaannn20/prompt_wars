@@ -25,9 +25,9 @@ export function newRun(): RunState {
   return { v: 1, status: "active", turn: 0, hintsUsed: 0, clarifyUsed: false, seen: [], hintsGiven: [] };
 }
 
-/** What the writer is asked to word. The action is already decided. */
+/** What the writer is asked to word. The action is already decided by code. */
 export interface WriteRequest {
-  kind: "hint" | "clarify" | "redirect";
+  kind: "hint" | "clarify" | "redirect" | "summary";
   hintLevel?: 1 | 2;
   input: InputClass;
   learnerText: string;
@@ -35,6 +35,8 @@ export interface WriteRequest {
   misconception?: Misconception;
   previousHints: string[];
   fallbackText: string;
+  label?: Label;
+  reason?: string;
 }
 
 /** Returns wording, or null to use the labelled offline text. */
@@ -49,7 +51,10 @@ export interface TurnResult {
   summary?: Summary;
   revealSolution: boolean;
   note: DecisionNote;
+  /** A writer was asked for wording but failed, so offline text was used. */
   usedFallback: boolean;
+  /** At least one reply in this turn was worded by the AI. */
+  aiUsed: boolean;
 }
 
 export class RunEndedError extends Error {}
@@ -64,34 +69,37 @@ export async function runTurn(
   const s: RunState = { ...state, turn: state.turn + 1, seen: [...state.seen], hintsGiven: [...state.hintsGiven] };
   const input: InputClass = opts.forceSolution ? "solution-request" : classifyInput(message);
   let usedFallback = false;
+  let aiUsed = false;
 
   const word = async (req: Omit<WriteRequest, "previousHints" | "learnerText" | "input">) => {
     const full: WriteRequest = { ...req, input, learnerText: message, previousHints: s.hintsGiven };
     const text = opts.writer ? await opts.writer(full).catch(() => null) : null;
     if (text === null) usedFallback = true;
+    else aiUsed = true;
     return text ?? full.fallbackText;
   };
 
-  const end = (reason: EndReason, label: Label): Pick<TurnResult, "summary"> => {
+  const end = async (reason: EndReason, label: Label): Promise<Summary> => {
     s.status = "ended";
     s.label = label;
-    return {
-      summary: {
-        label,
-        reason: summaryReason(label, { reason, hintsUsed: s.hintsUsed, clarifyUsed: s.clarifyUsed }),
-        nextStep: nextStep(s.seen),
-      },
-    };
+    const evidence = summaryReason(label, { reason, hintsUsed: s.hintsUsed, clarifyUsed: s.clarifyUsed });
+    // The label and its basis are fixed by code; the AI only explains it in context.
+    const explained = await word({ kind: "summary", missing: [], label, reason: evidence, fallbackText: evidence });
+    return { label, reason: explained, nextStep: nextStep(s.seen) };
   };
 
-  const reveal = (reason: EndReason, prefix: TutorReply[], note: DecisionNote): TurnResult => ({
-    state: s,
-    replies: [...prefix, { kind: "solution", text: solutionText() }],
-    ...end(reason, "Getting Started"),
-    revealSolution: true,
-    note,
-    usedFallback,
-  });
+  const reveal = async (reason: EndReason, prefix: TutorReply[], note: DecisionNote): Promise<TurnResult> => {
+    const summary = await end(reason, "Getting Started");
+    return {
+      state: s,
+      replies: [...prefix, { kind: "solution", text: solutionText() }],
+      summary,
+      revealSolution: true,
+      note,
+      usedFallback,
+      aiUsed,
+    };
+  };
 
   // Show Solution: immediate, counts as this turn, ends the run.
   if (input === "solution-request") {
@@ -111,32 +119,40 @@ export async function runTurn(
     if (s.turn >= MAX_TURNS) {
       return reveal("attempts-used", replies, { input, action: "Redirected, then revealed the solution", reason: `${why} It was the final turn.` });
     }
-    return { state: s, replies, revealSolution: false, note: { input, action: "Redirected (no hint used)", reason: why }, usedFallback };
+    return { state: s, replies, revealSolution: false, note: { input, action: "Redirected (no hint used)", reason: why }, usedFallback, aiUsed };
   }
 
-  // A real attempt: grade it in code.
+  // A real attempt: grade it in code. If the regex parser can't confirm it,
+  // let the AI extract the learner's numbers, then grade those in code too.
   let g = grade(extract(message));
+  let gradedBy: "parser" | "ai" = "parser";
   if (!g.correct && opts.extractor) {
     const better = await opts.extractor(message).catch(() => null);
-    if (better) g = better;
+    if (better && (better.correct || better.missing.length <= g.missing.length)) {
+      g = better;
+      gradedBy = "ai";
+    }
   }
   if (g.misconception) s.seen.push(g.misconception);
   const base = { input, missing: g.missing, misconception: g.misconception };
+  const gradedNote = gradedBy === "ai" ? " (values read by the AI, checked by code)" : "";
 
   if (g.correct) {
     const label: Label = s.hintsUsed === 0 ? "Demonstrated Understanding" : "Developing";
+    const summary = await end("correct", label);
     return {
       state: s,
       replies: [],
-      ...end("correct", label),
+      summary,
       revealSolution: false,
-      note: { ...base, action: "Moved to the summary", reason: "All five required items match the reference answer." },
+      note: { ...base, action: "Moved to the summary", reason: `All five required items match the reference answer${gradedNote}.` },
       usedFallback,
+      aiUsed,
     };
   }
 
   if (s.turn >= MAX_TURNS) {
-    return reveal("attempts-used", [], { ...base, action: "Revealed the worked solution", reason: "Final turn and the trace is still incomplete." });
+    return reveal("attempts-used", [], { ...base, action: "Revealed the worked solution", reason: `Final turn and the trace is still incomplete${gradedNote}.` });
   }
 
   if (s.turn === 1 && !s.clarifyUsed && g.onlyFinalAnswer) {
@@ -148,6 +164,7 @@ export async function runTurn(
       revealSolution: false,
       note: { ...base, action: "Asked one neutral clarifying question", reason: "Only a final answer was given, with no steps to assess." },
       usedFallback,
+      aiUsed,
     };
   }
 
@@ -164,9 +181,10 @@ export async function runTurn(
       note: {
         ...base,
         action: `Gave hint ${level} of ${hintCap}`,
-        reason: g.empty ? "The learner asked for help." : "The trace is incomplete or incorrect.",
+        reason: g.empty ? "The learner asked for help." : `The trace is incomplete or incorrect${gradedNote}.`,
       },
       usedFallback,
+      aiUsed,
     };
   }
 
@@ -177,5 +195,6 @@ export async function runTurn(
     revealSolution: false,
     note: { ...base, action: "Encouraged another try (hint limit reached)", reason: "No hints remain for this run." },
     usedFallback,
+    aiUsed,
   };
 }

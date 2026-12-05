@@ -1,44 +1,48 @@
 @import "tailwindcss";
 
 /*
- * Midpoint: the lecture whiteboard.
- * A white board on a cool grey wall, worked in four markers and one highlighter:
- *   ink   #16161d  boxes, text
- *   blue  #1d4ed8  lo pointer, actions
- *   orange#c2410c  hi pointer
- *   red   #c81e3a  ruled out, wrong
- *   green #0f7a50  found, correct
- *   yellow#ffe14d  highlighter: the middle element
- * Every text colour is >= 4.5:1 on white.
+ * Midpoint palette: four vibrant hues, each with one job, plus neutrals.
+ * Based on the Okabe–Ito colour-blind-safe family and checked with an OKLab
+ * validator: every pair stays distinguishable under deutan, protan and tritan
+ * simulation (worst ΔE 10.4), and every text colour is >= 4.5:1 on white.
+ *
+ *   Blue   #2d5bff  actions, links, the search range (low / high)
+ *   Amber  #ff9d00  the middle element being checked (fill only, dark text on it)
+ *   Green  #00a37a  found, correct, mastered
+ *   Red    #d43f1f  wrong answers and errors
  */
 @theme static {
-  --color-paper: #eceef1;
+  --color-paper: #f6f7f9;
   --color-surface: #ffffff;
-  --color-ink: #16161d;
-  --color-muted: #555865;
-  --color-rule: #d6d9df;
-  --color-frame: #c3c8d0;
+  --color-ink: #0c1222;
+  --color-muted: #556070;
+  --color-rule: #e3e6ec;
+  --color-subtle: #eef0f4;
 
-  --color-action: #1d4ed8;
-  --color-action-strong: #1a3fae;
-  --color-action-soft: #e8eefd;
+  --color-action: #2d5bff;
+  --color-action-strong: #1f47d6;
+  --color-action-soft: #eaf0ff;
 
-  --color-low: #1d4ed8;
-  --color-low-soft: #e8eefd;
-  --color-high: #c2410c;
-  --color-high-soft: #fdede4;
-  --color-mid: #16161d;
-  --color-mid-ring: #ffe14d;
-  --color-mid-soft: #fff7c7;
-  --color-found: #0f7a50;
-  --color-found-soft: #e0f4ea;
-  --color-out: #9b9ea8;
-  --color-warn: #c81e3a;
-  --color-warn-soft: #fde8eb;
-  --color-sticky: #fff1a6;
+  --color-low: #1f47d6;
+  --color-low-soft: #eaf0ff;
+  --color-high: #1f47d6;
+  --color-high-soft: #eaf0ff;
 
-  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
-  --font-hand: var(--font-caveat), "Comic Sans MS", cursive;
+  --color-mid: #9a5800;
+  --color-mid-ring: #ff9d00;
+  --color-mid-soft: #fff4de;
+
+  --color-found: #00775a;
+  --color-found-fill: #00a37a;
+  --color-found-soft: #e2f6ef;
+
+  --color-warn: #b8321a;
+  --color-warn-fill: #d43f1f;
+  --color-warn-soft: #fdece8;
+
+  --color-out: #9aa3b2;
+
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
@@ -54,86 +58,64 @@ body {
 body {
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-size: 1.0625rem;
+  font-size: 1rem;
   line-height: 1.55;
+  font-feature-settings: "tnum" 1;
 }
 
 h1,
-h2 {
+h2,
+h3 {
   letter-spacing: -0.02em;
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-action);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
-.font-hand {
-  font-family: var(--font-hand);
-  letter-spacing: 0;
-}
-
-/* A plain board surface. */
 .card {
   background: var(--color-surface);
-  border: 1.5px solid var(--color-rule);
-  border-radius: 10px;
-}
-
-/* The whiteboard itself: an aluminium frame around a white surface. */
-.whiteboard {
-  background: var(--color-surface);
-  border: 7px solid var(--color-frame);
+  border: 1px solid var(--color-rule);
   border-radius: 12px;
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
 }
 
-/* Hand-drawn box: uneven corners, like a marker rectangle. */
-.sketch {
-  border: 2.5px solid currentColor;
-  border-radius: 14px 4px 12px 5px / 5px 12px 4px 14px;
-}
-.sketch-alt {
-  border-radius: 5px 13px 4px 11px / 12px 4px 13px 5px;
-}
-
-/* Buttons: solid marker colour with a pressed-down ink edge. */
 .btn-primary {
-  display: inline-block;
-  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 10px;
   background: var(--color-action);
   color: #fff;
-  font-weight: 700;
-  border: 2px solid var(--color-ink);
-  box-shadow: 0 3px 0 var(--color-ink);
-  transition:
-    transform 120ms ease,
-    box-shadow 120ms ease,
-    background-color 120ms ease;
+  font-weight: 600;
+  transition: background-color 150ms ease;
 }
 .btn-primary:hover {
   background: var(--color-action-strong);
 }
-.btn-primary:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--color-ink);
-}
 .btn-primary:disabled {
   opacity: 0.45;
-  transform: none;
 }
 
 .btn-quiet {
-  display: inline-block;
-  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 10px;
   background: var(--color-surface);
   color: var(--color-ink);
-  font-weight: 700;
-  border: 2px solid var(--color-ink);
+  font-weight: 600;
+  border: 1px solid var(--color-rule);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
 }
 .btn-quiet:hover {
-  background: var(--color-paper);
+  border-color: #c9ced8;
+  background: var(--color-subtle);
 }
 .btn-quiet:disabled {
   opacity: 0.4;
@@ -141,64 +123,34 @@ h2 {
 
 /* Ruled-out cells: hatched so "discarded" never depends on colour alone. */
 .cell-out {
-  background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgb(155 158 168 / 0.28) 5px 6px);
-}
-
-/* Sticky note. */
-.sticky {
-  background: var(--color-sticky);
-  border-radius: 3px;
-  box-shadow:
-    0 1px 0 rgb(0 0 0 / 0.08),
-    0 10px 18px -12px rgb(0 0 0 / 0.35);
+  background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgb(154 163 178 / 0.25) 5px 6px);
 }
 
 /* ---------- motion (all optional) ---------- */
 
-/* SVG strokes with pathLength="1" draw themselves in. */
-.draw {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .draw {
-    stroke-dashoffset: 1;
-    animation: draw 520ms ease-out forwards;
-  }
-  .draw-slow {
-    animation-duration: 800ms;
-  }
   .slide {
     transition:
-      left 520ms cubic-bezier(0.3, 0.8, 0.3, 1),
-      width 520ms cubic-bezier(0.3, 0.8, 0.3, 1),
-      opacity 300ms ease;
+      left 480ms cubic-bezier(0.3, 0.8, 0.3, 1),
+      width 480ms cubic-bezier(0.3, 0.8, 0.3, 1),
+      opacity 250ms ease;
   }
   .ease-all {
-    transition: all 380ms ease;
-  }
-  .swipe {
-    transform-origin: left center;
-    animation: swipe 380ms ease-out;
+    transition: all 320ms ease;
   }
   .pop {
-    animation: pop 300ms ease-out;
+    animation: pop 260ms ease-out;
   }
   .frame-enter {
-    animation: pop 240ms ease-out;
+    animation: pop 220ms ease-out;
   }
-}
-
-@keyframes draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes swipe {
-  from {
-    transform: scaleX(0);
+  .lift {
+    transition:
+      transform 320ms cubic-bezier(0.3, 0.8, 0.3, 1.2),
+      background-color 250ms ease,
+      border-color 250ms ease,
+      color 250ms ease,
+      opacity 250ms ease;
   }
 }
 

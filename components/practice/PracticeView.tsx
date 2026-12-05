@@ -237,22 +237,22 @@ function Finished({ a }: { a: Analytics }) {
 
 /** One marker colour per level, used for the level badge and its progress line. */
 export const LEVEL_COLOR: Record<number, string> = {
-  1: "var(--color-low)",
-  2: "var(--color-found)",
-  3: "var(--color-high)",
-  4: "var(--color-warn)",
+  1: "var(--color-found-fill)",
+  2: "var(--color-found-fill)",
+  3: "var(--color-found-fill)",
+  4: "var(--color-found-fill)",
 };
 
 export function StatsPanel({ a }: { a: Analytics }) {
   return (
     <aside aria-label="Your progress" className="grid content-start gap-5 lg:sticky lg:top-6 lg:self-start">
-      <section className="sticky rotate-[-0.6deg] p-5">
-        <h2 className="font-hand m-0 text-[1.7rem] font-bold leading-none">my progress</h2>
-        <p className="mt-2 mb-3 font-mono text-5xl font-bold leading-none tabular-nums">
+      <section className="card p-5">
+        <h2 className="m-0 text-base font-bold">Your progress</h2>
+        <p className="mt-2 mb-3 text-4xl font-bold leading-none">
           {a.mastered}
-          <span className="ml-1 text-base font-normal">/{a.total} mastered</span>
+          <span className="ml-1 text-base font-normal text-muted">/{a.total} mastered</span>
         </p>
-        <dl className="m-0 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 border-t-2 border-dashed border-ink/25 pt-3">
+        <dl className="m-0 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 border-t border-rule pt-3 text-sm">
           <dt>Questions done</dt>
           <dd className="m-0 text-right font-mono font-bold">{a.answered}</dd>
           <dt>Wrong answers</dt>
@@ -271,16 +271,14 @@ export function StatsPanel({ a }: { a: Analytics }) {
             <li key={l.level}>
               <div className="mb-1.5 flex justify-between gap-3 text-sm">
                 <span>
-                  <span className="font-mono font-bold" style={{ color: LEVEL_COLOR[l.level] }}>
-                    L{l.level}
-                  </span>{" "}
+                  <span className="font-semibold">Level {l.level}</span>{" "}
                   {l.name}
                 </span>
                 <span className="font-mono text-muted">
                   {l.mastered}/{l.total}
                 </span>
               </div>
-              <div className="h-2 overflow-hidden rounded-full bg-paper" aria-hidden="true">
+              <div className="h-2 overflow-hidden rounded-full bg-subtle" aria-hidden="true">
                 <div
                   className="h-full rounded-full motion-safe:transition-[width] motion-safe:duration-500"
                   style={{ width: `${(l.mastered / l.total) * 100}%`, background: LEVEL_COLOR[l.level] }}

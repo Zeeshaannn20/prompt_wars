@@ -46,7 +46,7 @@ export function extract(text: string): Extracted {
   mids = mids.filter((m, i) => i === 0 || m !== mids[i - 1]);
 
   const indexHits = [
-    ...t.matchAll(/\b(?:found|located|ends?|end up|ending|target is|it is)\b[^.\n]{0,30}?\b(?:index|position)\s*(?:of\s*)?(\d+)/gi),
+    ...t.matchAll(/\b(?:found|located|ends?|end up|ending|target is|it is|it's|its|answer is)\b[^.\n]{0,30}?\b(?:index|position)\s*(?:of\s*)?(\d+)/gi),
     ...t.matchAll(/\b(?:index|position)\s*(\d+)\b[^.\n]{0,20}\bfound\b/gi),
     ...t.matchAll(/\bfound\s+at\s+(\d+)\b/gi),
   ];
