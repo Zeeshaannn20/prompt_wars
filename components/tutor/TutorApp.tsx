@@ -1,7 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Composer, Conversation, GlassBox, ProblemCard, RunStatus, SummaryCard, type ChatMessage } from "./Practice";
+import { Composer } from "./Composer";
+import { Conversation } from "./Conversation";
+import { DecisionLog } from "./DecisionLog";
+import { ProblemCard } from "./ProblemCard";
+import { RunStatus } from "./RunStatus";
+import { SummaryCard } from "./SummaryCard";
+import type { ChatMessage } from "./types";
 import { PRACTICE } from "@/lib/concept";
 import type { DecisionNote, PublicStatus, Summary, TutorResponse } from "@/lib/types";
 
@@ -37,7 +43,14 @@ export function TutorApp() {
     setPending(true);
     try {
       const res = await callTutor({ action: "start" });
-      setRun({ token: res.token, status: res.status, messages: [], notes: [], revealSolution: false, offline: res.source === "offline" });
+      setRun({
+        token: res.token,
+        status: res.status,
+        messages: [],
+        notes: [],
+        revealSolution: false,
+        offline: res.source === "offline",
+      });
       window.scrollTo({ top: 0 });
     } catch (e) {
       setError((e as Error).message);
@@ -54,16 +67,17 @@ export function TutorApp() {
     setPending(true);
     try {
       const res = await callTutor({ action: asSolution ? "solution" : "message", token: run.token, text });
-      setRun((r) =>
-        r && {
-          token: res.token,
-          status: res.status,
-          messages: [...r.messages, ...res.replies.map((reply) => ({ role: "tutor" as const, ...reply }))],
-          notes: res.note ? [...r.notes, res.note] : r.notes,
-          summary: res.summary,
-          revealSolution: res.revealSolution,
-          offline: r.offline || res.source === "offline",
-        },
+      setRun(
+        (r) =>
+          r && {
+            token: res.token,
+            status: res.status,
+            messages: [...r.messages, ...res.replies.map((reply) => ({ role: "tutor" as const, ...reply }))],
+            notes: res.note ? [...r.notes, res.note] : r.notes,
+            summary: res.summary,
+            revealSolution: res.revealSolution,
+            offline: r.offline || res.source === "offline",
+          },
       );
     } catch (e) {
       // The server did not count this message, so take it back out of the transcript.
@@ -88,12 +102,15 @@ export function TutorApp() {
               <span className="h-2 w-2 rounded-full bg-mid-ring" aria-hidden="true" />
               Tutor challenge
             </p>
-            <h1 id="challenge-title" className="mt-4 mb-0 text-[2rem] font-extrabold leading-tight tracking-tight sm:text-[2.5rem]">
+            <h1
+              id="challenge-title"
+              className="mt-4 mb-0 text-[2rem] font-extrabold leading-tight tracking-tight sm:text-[2.5rem]"
+            >
               Explain how Binary Search finds {PRACTICE.target}
             </h1>
             <p className="mt-3 mb-0 max-w-[56ch] text-lg text-muted">
-              Write your trace in your own words. The AI tutor reads it, spots what&apos;s missing and asks you a question. It won&apos;t
-              give you the answer unless you ask for the solution.
+              Write your trace in your own words. The AI tutor reads it, spots what&apos;s missing and asks you a question. It
+              won&apos;t give you the answer unless you ask for the solution.
             </p>
             <ul className="mt-7 grid max-w-xl list-none grid-cols-3 gap-3 p-0">
               {[
@@ -123,10 +140,12 @@ export function TutorApp() {
           <aside className="grid content-start gap-4 lg:sticky lg:top-6 lg:self-start">
             <RunStatus status={run.status} offline={run.offline} />
             <ProblemCard />
-            <GlassBox notes={run.notes} />
+            <DecisionLog notes={run.notes} />
           </aside>
           <section aria-label="Tutor conversation" className="grid content-start gap-4">
-            <h1 className="m-0 text-2xl font-extrabold tracking-tight sm:text-[1.75rem]">Trace the search for {PRACTICE.target}</h1>
+            <h1 className="m-0 text-2xl font-extrabold tracking-tight sm:text-[1.75rem]">
+              Trace the search for {PRACTICE.target}
+            </h1>
             <Conversation messages={run.messages} maxHints={run.status.maxHints} pending={pending} />
             {run.summary ? (
               <SummaryCard summary={run.summary} revealSolution={run.revealSolution} onNewRun={() => setRun(null)} />

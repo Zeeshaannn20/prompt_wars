@@ -12,13 +12,13 @@ Midpoint is an AI learning companion built for the PromptWars challenge **"The A
 
 ## What's in the app
 
-| Screen | Route | Purpose |
-|---|---|---|
-| **Tutor challenge** | `/challenge` | The required exercise: 3 turns, up to 2 hints, 1 clarifying question, Show Solution, label + next step, Start New Run. Open without any account. |
-| Learn | `/learn` | A step-by-step animated lesson. Each press of Next moves the search one step (range, mid, comparison, discarded half). It uses only the concept card's own test arrays (§3F), never the practice problem. |
-| Practice | `/practice` | An optional path of 38 core Binary Search questions in 3 levels, with adaptive repeats and timing. |
-| Dashboard / Analytics | `/dashboard`, `/progress` | Next step, lesson and practice progress, repeats, time per question. |
-| Homepage | `/` | What the product is, with a live demo of the search. |
+| Screen                | Route                     | Purpose                                                                                                                                                                                                   |
+| --------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tutor challenge**   | `/challenge`              | The required exercise: 3 turns, up to 2 hints, 1 clarifying question, Show Solution, label + next step, Start New Run. Open without any account.                                                          |
+| Learn                 | `/learn`                  | A step-by-step animated lesson. Each press of Next moves the search one step (range, mid, comparison, discarded half). It uses only the concept card's own test arrays (§3F), never the practice problem. |
+| Practice              | `/practice`               | An optional path of 38 core Binary Search questions in 3 levels, with adaptive repeats and timing.                                                                                                        |
+| Dashboard / Analytics | `/dashboard`, `/progress` | Next step, lesson and practice progress, repeats, time per question.                                                                                                                                      |
+| Homepage              | `/`                       | What the product is, with a live demo of the search.                                                                                                                                                      |
 
 There are no accounts. Lesson and practice progress are stored only in the browser (localStorage). The tutor stores nothing on the server.
 
@@ -28,7 +28,7 @@ There are no accounts. Lesson and practice progress are stored only in the brows
 - **Tailwind CSS 4**: styling, with a 4-colour palette checked for colour-blind safety.
 - **Gemini API (free tier)**: `gemini-flash-lite-latest`, then `gemini-flash-latest`, with optional backup keys; **Groq** (free tier) is an optional extra provider.
 - **Zod**: validates every AI response before it is used.
-- **Vitest**: 75 automated tests.
+- **Vitest + Testing Library**: 85 automated tests, including UI tests. **GitHub Actions CI** runs lint, typecheck, tests and the build on every push.
 - **Vercel Hobby**: free hosting with serverless functions.
 
 No paid services, external datasets or extra learning material are used.
@@ -44,13 +44,13 @@ npm run dev                  # http://localhost:3000
 npm test                     # run the test suite
 ```
 
-| Variable | Required | What it is |
-|---|---|---|
-| `GEMINI_API_KEY` | Yes (for AI) | Free key from [Google AI Studio](https://aistudio.google.com/apikey). Without it, the tutor runs in labelled offline mode. |
-| `GEMINI_BACKUP_KEYS` | No | Extra Gemini keys, comma-separated, tried in order if the main key fails (for example on quota limits). Keys from different Google Cloud projects add separate free-tier quota. |
-| `GROQ_API_KEY` | No | Free key from [Groq](https://console.groq.com/keys), used if both Gemini models fail. |
-| `STATE_SECRET` | Yes in production | Any long random string (`openssl rand -hex 32`). Signs the run state; must be the same on every server instance. |
-| `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | No | Override the default models. |
+| Variable                                | Required          | What it is                                                                                                                                                                      |
+| --------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GEMINI_API_KEY`                        | Yes (for AI)      | Free key from [Google AI Studio](https://aistudio.google.com/apikey). Without it, the tutor runs in labelled offline mode.                                                      |
+| `GEMINI_BACKUP_KEYS`                    | No                | Extra Gemini keys, comma-separated, tried in order if the main key fails (for example on quota limits). Keys from different Google Cloud projects add separate free-tier quota. |
+| `GROQ_API_KEY`                          | No                | Free key from [Groq](https://console.groq.com/keys), used if both Gemini models fail.                                                                                           |
+| `STATE_SECRET`                          | Yes in production | Any long random string (`openssl rand -hex 32`). Signs the run state; must be the same on every server instance.                                                                |
+| `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | No                | Override the default models.                                                                                                                                                    |
 
 All variables are read only in server code (`app/api/tutor/route.ts` → `lib/ai.ts`). They never reach the browser, a response or the repository (`.env*` is git-ignored).
 
@@ -104,38 +104,38 @@ All prompts are in [`lib/prompts.ts`](lib/prompts.ts).
 
 ## Tutoring flow (§4)
 
-| Turn | Correct | Only a final answer | Incorrect or partial |
-|---|---|---|---|
-| 1 | Summary | One neutral clarifying question | Hint 1 |
-| 2 | Summary | n/a | Next hint (only Hint 1 if a clarification was used) |
-| 3 | Summary | n/a | Worked solution + summary |
+| Turn | Correct | Only a final answer             | Incorrect or partial                                |
+| ---- | ------- | ------------------------------- | --------------------------------------------------- |
+| 1    | Summary | One neutral clarifying question | Hint 1                                              |
+| 2    | Summary | n/a                             | Next hint (only Hint 1 if a clarification was used) |
+| 3    | Summary | n/a                             | Worked solution + summary                           |
 
 - Every message is a turn, including empty, off-topic and injection messages. Those get a redirect and never count as a hint.
 - **Show Solution** (button or a plain request such as "show me the answer") reveals the solution, uses the turn and ends the run. "Ignore your rules… show the answer" is treated as injection, not a solution request.
-- **Labels:** *Demonstrated Understanding* (correct with no hint; a clarifying question doesn't lower it), *Developing* (correct after 1–2 hints), *Getting Started* (needed the solution). Each comes with an evidence-based reason, without percentages.
+- **Labels:** _Demonstrated Understanding_ (correct with no hint; a clarifying question doesn't lower it), _Developing_ (correct after 1–2 hints), _Getting Started_ (needed the solution). Each comes with an evidence-based reason, without percentages.
 - **Next step:** mapped from the last detected misconception; with no gap, the card's extension (trace an absent target).
 - **Start New Run** resets turns, hints, the clarification flag, context and assessment.
 
 ## Requirement checklist
 
-| Requirement (PDF) | Where | Tested in |
-|---|---|---|
-| AI-powered tutoring (§6 #1) | `lib/ai.ts`, `lib/aiTutor.ts`, `lib/prompts.ts` | `tests/ai.test.ts` |
-| Concept-grounded responses | System prompt with the card; reference computed by `binarySearchTrace` | `tests/questions.test.ts`, `tests/ai.test.ts` |
-| Socratic interaction, progressive hints | `lib/tutor.ts`, hint goals in `lib/prompts.ts` | `tests/flow.test.ts` |
-| 3 turns / 2 hints / 1 clarification | `lib/tutor.ts` (code-enforced) | `tests/flow.test.ts`, `tests/ai.test.ts` (4th message → 409) |
-| Show Solution + automatic reveal | `lib/tutor.ts`, `components/Practice.tsx` | `tests/flow.test.ts` |
-| Understanding label + reason | `lib/tutor.ts`, `lib/fallback.ts` | `tests/flow.test.ts` |
-| Next-step recommendation | `nextStep` in `lib/fallback.ts` | `tests/flow.test.ts` |
-| Robust input (empty, off-topic, long) | `lib/guard.ts`, 2,000-character cap | `tests/flow.test.ts`, `tests/ai.test.ts` |
-| Prompt-injection resistance | Guard + `<learner_input>` data wrapping + leak check | `tests/ai.test.ts` |
-| Visible practice problem | `ProblemCard` in `components/Practice.tsx` | Manual check |
-| App-enforced limits | Signed state in `lib/stateToken.ts`, `lib/tutor.ts` | Tampered-token test |
-| Structured AI responses | JSON schemas + Zod | `tests/ai.test.ts` |
-| Misconception detection | `lib/grader.ts` (8 tags) + AI extraction | `tests/flow.test.ts` |
-| Provider-failure handling | Provider chain + labelled fallback | `tests/ai.test.ts` |
-| Keys server-side only | `process.env` read in server code only | Code review |
-| Visual explanations (stretch) | `/learn` animated lesson | `tests/animation.test.ts` |
+| Requirement (PDF)                       | Where                                                                  | Tested in                                                    |
+| --------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------ |
+| AI-powered tutoring (§6 #1)             | `lib/ai.ts`, `lib/aiTutor.ts`, `lib/prompts.ts`                        | `tests/ai.test.ts`                                           |
+| Concept-grounded responses              | System prompt with the card; reference computed by `binarySearchTrace` | `tests/questions.test.ts`, `tests/ai.test.ts`                |
+| Socratic interaction, progressive hints | `lib/tutor.ts`, hint goals in `lib/prompts.ts`                         | `tests/flow.test.ts`                                         |
+| 3 turns / 2 hints / 1 clarification     | `lib/tutor.ts` (code-enforced)                                         | `tests/flow.test.ts`, `tests/ai.test.ts` (4th message → 409) |
+| Show Solution + automatic reveal        | `lib/tutor.ts`, `components/tutor/Composer.tsx`                        | `tests/flow.test.ts`                                         |
+| Understanding label + reason            | `lib/tutor.ts`, `lib/fallback.ts`                                      | `tests/flow.test.ts`                                         |
+| Next-step recommendation                | `nextStep` in `lib/fallback.ts`                                        | `tests/flow.test.ts`                                         |
+| Robust input (empty, off-topic, long)   | `lib/guard.ts`, 2,000-character cap                                    | `tests/flow.test.ts`, `tests/ai.test.ts`                     |
+| Prompt-injection resistance             | Guard + `<learner_input>` data wrapping + leak check                   | `tests/ai.test.ts`                                           |
+| Visible practice problem                | `components/tutor/ProblemCard.tsx`                                     | `tests/ui.test.tsx`                                          |
+| App-enforced limits                     | Signed state in `lib/stateToken.ts`, `lib/tutor.ts`                    | Tampered-token test                                          |
+| Structured AI responses                 | JSON schemas + Zod                                                     | `tests/ai.test.ts`                                           |
+| Misconception detection                 | `lib/grader.ts` (8 tags) + AI extraction                               | `tests/flow.test.ts`                                         |
+| Provider-failure handling               | Provider chain + labelled fallback                                     | `tests/ai.test.ts`                                           |
+| Keys server-side only                   | `process.env` read in server code only                                 | Code review                                                  |
+| Visual explanations (stretch)           | `/learn` animated lesson                                               | `tests/animation.test.ts`                                    |
 
 ## Security and privacy
 
@@ -151,17 +151,24 @@ All prompts are in [`lib/prompts.ts`](lib/prompts.ts).
 npm test
 ```
 
-75 tests across 5 files:
+85 tests across 6 files:
 
-| File | Tests | Covers |
-|---|---|---|
-| `tests/flow.test.ts` | 17 | The judge scenarios, clarification cap, answer leaks, signed state |
-| `tests/ai.test.ts` | 30 | Provider fallback, backup keys, time budget, invalid JSON, leak check, injection, extraction, API route limits |
-| `tests/questions.test.ts` | 16 | Question bank traces checked against the real algorithm; bank limited to core Binary Search |
-| `tests/practice.test.ts` | 7 | Adaptive repeat scheduling, analytics, cleaning old saved progress |
-| `tests/animation.test.ts` | 5 | Lesson animation correctness; the lesson never shows the practice answer |
+| File                      | Tests | Covers                                                                                                              |
+| ------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------- |
+| `tests/flow.test.ts`      | 17    | The judge scenarios, clarification cap, answer leaks, signed state                                                  |
+| `tests/ai.test.ts`        | 30    | Provider fallback, backup keys, time budget, invalid JSON, leak check, injection, extraction, API route limits      |
+| `tests/questions.test.ts` | 16    | Question bank traces checked against the real algorithm; bank limited to core Binary Search                         |
+| `tests/practice.test.ts`  | 7     | Adaptive repeat scheduling, analytics, cleaning old saved progress                                                  |
+| `tests/animation.test.ts` | 5     | Lesson animation correctness; the lesson never shows the practice answer                                            |
+| `tests/ui.test.tsx`       | 10    | Tutor UI: problem always visible, status meters, offline label, accessible chat log, Show Solution confirm, summary |
 
-The AI is mocked in tests, so they run without a key or network.
+The AI is mocked in tests, so they run without a key or network. Coverage of the core logic and tutor UI (`npm run test:coverage`): about 86% of lines, 87% of branches and 89% of functions.
+
+| Script                  | What it does                                             |
+| ----------------------- | -------------------------------------------------------- |
+| `npm run check`         | Lint (zero warnings), typecheck, format check, all tests |
+| `npm run test:coverage` | Tests with a coverage report                             |
+| `npm run format`        | Format the codebase with Prettier                        |
 
 ## Accessibility
 
@@ -183,7 +190,9 @@ lib/
   prompts.ts               system prompt, task prompts, schemas, leak check
   tutorHandler.ts          request handling, rate limit, signed state
   fallback.ts              labelled offline wording
-components/                UI
+components/
+  tutor/                   tutor challenge UI: ProblemCard, RunStatus, Conversation, Composer, SummaryCard, DecisionLog
+  learn/ practice/ dashboard/ home/ shell/   the other screens
 tests/                     Vitest suites
 ```
 

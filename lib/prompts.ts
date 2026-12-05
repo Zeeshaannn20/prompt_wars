@@ -132,9 +132,11 @@ export function writePrompt(c: WriteContext): string {
   const lines: string[] = [];
   if (c.kind === "hint") {
     lines.push(`Task: WRITE a hint. ${HINT_GOAL[c.hintLevel ?? 1]}`);
-    if (c.misconception) lines.push(`The learner's likely misconception: ${MISCONCEPTION_TEXT[c.misconception]}. Aim the hint at it.`);
+    if (c.misconception)
+      lines.push(`The learner's likely misconception: ${MISCONCEPTION_TEXT[c.misconception]}. Aim the hint at it.`);
     if (c.missing.length) lines.push(`Still missing from their answer: ${c.missing.map((m) => ITEM_TEXT[m]).join("; ")}.`);
-    if (c.previousHints.length) lines.push(`Hints already given (do not repeat their wording):\n${c.previousHints.map((h) => `- ${h}`).join("\n")}`);
+    if (c.previousHints.length)
+      lines.push(`Hints already given (do not repeat their wording):\n${c.previousHints.map((h) => `- ${h}`).join("\n")}`);
     lines.push("Keep it under 60 words and end with one question.");
   } else if (c.kind === "clarify") {
     lines.push(
@@ -166,14 +168,36 @@ export const WRITE_SCHEMA = {
   required: ["message"],
 } as const;
 
-const UNITS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+const UNITS = [
+  "zero",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+  "eleven",
+  "twelve",
+  "thirteen",
+  "fourteen",
+  "fifteen",
+  "sixteen",
+  "seventeen",
+  "eighteen",
+  "nineteen",
+];
 const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
 
 /** "twenty three" -> "23", "four" -> "4", so spelled-out numbers can't slip past the checks. */
 export function wordsToDigits(text: string): string {
   let t = text.toLowerCase();
-  t = t.replace(new RegExp(`\\b(${TENS.slice(2).join("|")})[\\s-]+(${UNITS.slice(1, 10).join("|")})\\b`, "g"), (_, tens: string, unit: string) =>
-    String(TENS.indexOf(tens) * 10 + UNITS.indexOf(unit)),
+  t = t.replace(
+    new RegExp(`\\b(${TENS.slice(2).join("|")})[\\s-]+(${UNITS.slice(1, 10).join("|")})\\b`, "g"),
+    (_, tens: string, unit: string) => String(TENS.indexOf(tens) * 10 + UNITS.indexOf(unit)),
   );
   t = t.replace(new RegExp(`\\b(${TENS.slice(2).join("|")})\\b`, "g"), (w: string) => String(TENS.indexOf(w) * 10));
   t = t.replace(new RegExp(`\\b(${UNITS.join("|")})\\b`, "g"), (w: string) => String(UNITS.indexOf(w)));

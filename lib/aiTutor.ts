@@ -9,7 +9,19 @@ import { grade, type Extracted } from "./grader";
 import { EXTRACT_SCHEMA, extractPrompt, leaksAnswer, WRITE_SCHEMA, writePrompt } from "./prompts";
 import type { Extractor, Writer } from "./tutor";
 
-const WORD_NUMBERS: Record<string, number> = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+const WORD_NUMBERS: Record<string, number> = {
+  zero: 0,
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+};
 
 /** Numbers the learner actually wrote, so the model can't invent values for them. */
 function numbersIn(text: string): Set<number> {
@@ -64,7 +76,9 @@ export function createWriter(providers: Provider[], log?: (m: string) => void): 
     const checkLeaks = req.kind !== "summary"; // the summary comes after the run has ended
     for (let attempt = 0; attempt < 2; attempt++) {
       const extra =
-        attempt === 0 ? "" : "\n\nYour previous draft revealed part of the answer. Rewrite it with no specific index, mid or low/high values from the reference.";
+        attempt === 0
+          ? ""
+          : "\n\nYour previous draft revealed part of the answer. Rewrite it with no specific index, mid or low/high values from the reference.";
       const out = await generateJSON(providers, prompt + extra, WRITE_SCHEMA, WriteSchema, log);
       if (!out) return null;
       if (!checkLeaks || !leaksAnswer(out.data.message, req.learnerText)) return out.data.message;

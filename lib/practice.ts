@@ -9,7 +9,7 @@
  *  - It keeps coming back (up to MAX_REPEATS times) until it is answered
  *    cleanly: right first time, no hint, not slow.
  */
-import { QUESTIONS, QUESTION_BY_ID, LEVELS, type Question } from "./questions";
+import { getQuestion, LEVELS, QUESTIONS, QUESTION_BY_ID, type Question } from "./questions";
 
 export const REVIEW_GAP = 2; // wrong at Q3 -> Q4, Q5, then Q3 again as the 6th question
 export const MAX_TRIES = 2;
@@ -124,12 +124,20 @@ export function submit(s: PracticeState, correct: boolean, ms: number, hintsUsed
     return { kind: "retry", state: { ...s, current: { ...cur, tries: cur.tries + 1 } } };
   }
 
-  const q = QUESTION_BY_ID.get(cur.qid)!;
+  const q = getQuestion(cur.qid);
   const wrongTries = cur.tries + (correct ? 0 : 1);
   const outcome: Outcome = !correct ? "wrong" : wrongTries > 0 ? "correct-after-retry" : "correct";
   const slow = isSlow(q, ms, s.attempts);
   const reason: ReviewReason | undefined =
-    outcome === "wrong" ? "wrong" : outcome === "correct-after-retry" ? "retry" : hintsUsed > 0 ? "hint" : slow ? "slow" : undefined;
+    outcome === "wrong"
+      ? "wrong"
+      : outcome === "correct-after-retry"
+        ? "retry"
+        : hintsUsed > 0
+          ? "hint"
+          : slow
+            ? "slow"
+            : undefined;
 
   const priorRepeats = s.attempts.filter((a) => a.qid === cur.qid && a.isRepeat).length + (cur.isRepeat ? 1 : 0);
   const willReview = reason !== undefined && priorRepeats < MAX_REPEATS;
@@ -210,7 +218,7 @@ export function analytics(s: PracticeState): Analytics {
     if (list.length < 2) continue;
     comparisons.push({
       qid,
-      order: QUESTION_BY_ID.get(qid)!.order,
+      order: getQuestion(qid).order,
       firstMs: list[0].ms,
       latestMs: list[list.length - 1].ms,
       firstOutcome: list[0].outcome,
@@ -222,7 +230,7 @@ export function analytics(s: PracticeState): Analytics {
   const tagWrong = new Map<string, number>();
   for (const a of A) {
     if (a.wrongTries === 0) continue;
-    const tag = QUESTION_BY_ID.get(a.qid)!.misconceptionTag;
+    const tag = getQuestion(a.qid).misconceptionTag;
     tagWrong.set(tag, (tagWrong.get(tag) ?? 0) + a.wrongTries);
   }
 
@@ -251,9 +259,7 @@ export function analytics(s: PracticeState): Analytics {
     }),
     comparisons: comparisons.sort((a, b) => a.order - b.order),
     weakTopics: [...tagWrong].map(([tag, wrong]) => ({ tag, wrong })).sort((a, b) => b.wrong - a.wrong),
-    upcoming: [...s.reviews]
-      .sort((a, b) => a.dueAt - b.dueAt)
-      .map((r) => ({ ...r, inQuestions: Math.max(0, r.dueAt - done) })),
+    upcoming: [...s.reviews].sort((a, b) => a.dueAt - b.dueAt).map((r) => ({ ...r, inQuestions: Math.max(0, r.dueAt - done) })),
     finished: peekNext(s) === null && !s.current,
   };
 }

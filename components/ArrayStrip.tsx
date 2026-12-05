@@ -34,7 +34,11 @@ export function ArrayStrip({ values, range, low, high, mid, found, size = "lg", 
 
   return (
     <figure className="m-0" aria-label={label} role="img">
-      <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${values.length}, minmax(0, ${cell}))` }} aria-hidden="true">
+      <div
+        className="grid gap-1.5"
+        style={{ gridTemplateColumns: `repeat(${values.length}, minmax(0, ${cell}))` }}
+        aria-hidden="true"
+      >
         {values.map((v, i) => {
           const out = range ? i < range[0] || i > range[1] || range[0] > range[1] : false;
           const isFound = found === i;

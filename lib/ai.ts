@@ -28,7 +28,12 @@ export function geminiProvider(model: string, apiKey: string, fetchImpl: typeof 
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents: [{ role: "user", parts: [{ text: user }] }],
-          generationConfig: { responseMimeType: "application/json", responseSchema: schema, temperature: 0.3, maxOutputTokens: 400 },
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: schema,
+            temperature: 0.3,
+            maxOutputTokens: 400,
+          },
         }),
       });
       if (!res.ok) throw new Error(`${model} HTTP ${res.status}`);

@@ -49,7 +49,13 @@ const FEATURES: { title: string; body: string; icon: FeatureIcon; tone: string }
 ];
 
 function FeatureGlyph({ name }: { name: FeatureIcon }) {
-  const s = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  const s = {
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 2,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+  };
   return (
     <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
       {name === "repeat" && (
@@ -112,7 +118,10 @@ export default function HomePage() {
 
           <div className="relative mx-3 sm:mx-5">
             <div className="absolute -inset-3 rounded-[28px] bg-action sm:-inset-5" aria-hidden="true" />
-            <div className="absolute -right-5 -bottom-5 h-24 w-24 rounded-2xl bg-mid-ring sm:-right-9 sm:-bottom-9" aria-hidden="true" />
+            <div
+              className="absolute -right-5 -bottom-5 h-24 w-24 rounded-2xl bg-mid-ring sm:-right-9 sm:-bottom-9"
+              aria-hidden="true"
+            />
             <div className="relative">
               <MiniDemo />
             </div>
@@ -139,12 +148,17 @@ export default function HomePage() {
 
         {/* how it works */}
         <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
-          <h2 className="m-0 max-w-[20ch] text-3xl font-extrabold tracking-tight sm:text-4xl">Three steps from &ldquo;huh?&rdquo; to exam-ready</h2>
+          <h2 className="m-0 max-w-[20ch] text-3xl font-extrabold tracking-tight sm:text-4xl">
+            Three steps from &ldquo;huh?&rdquo; to exam-ready
+          </h2>
           <ol className="relative mt-12 grid list-none gap-10 p-0 md:grid-cols-3 md:gap-8">
             <span className="absolute top-5 right-[16%] left-[2.5rem] hidden h-0.5 bg-rule md:block" aria-hidden="true" />
             {STEPS.map((s, i) => (
               <li key={s.title} className="relative">
-                <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-action text-lg font-bold text-white ring-8 ring-paper" aria-hidden="true">
+                <span
+                  className="relative flex h-10 w-10 items-center justify-center rounded-full bg-action text-lg font-bold text-white ring-8 ring-paper"
+                  aria-hidden="true"
+                >
                   {i + 1}
                 </span>
                 <h3 className="mt-5 mb-2 text-xl font-bold">{s.title}</h3>
@@ -158,10 +172,12 @@ export default function HomePage() {
         <section className="border-y border-rule bg-surface">
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
             <div>
-              <h2 className="m-0 text-3xl font-extrabold tracking-tight sm:text-4xl">Can you explain it? The tutor will find out.</h2>
+              <h2 className="m-0 text-3xl font-extrabold tracking-tight sm:text-4xl">
+                Can you explain it? The tutor will find out.
+              </h2>
               <p className="mt-4 mb-0 max-w-[50ch] text-lg text-muted">
-                Write your trace for 31 in [3, 8, 12, 17, 23, 31, 38, 42, 56] in your own words. The tutor spots exactly what&apos;s
-                missing and nudges you with a question, never the answer.
+                Write your trace for 31 in [3, 8, 12, 17, 23, 31, 38, 42, 56] in your own words. The tutor spots exactly
+                what&apos;s missing and nudges you with a question, never the answer.
               </p>
               <ul className="mt-6 mb-0 grid list-none gap-3 p-0">
                 {[
@@ -185,18 +201,25 @@ export default function HomePage() {
                 The first mid is 4 and the value is 23. Since 31 is bigger I go right. It ends at index 5.
               </div>
               <div className="mt-4 flex gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-night text-xs font-bold text-white" aria-hidden="true">
+                <span
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-night text-xs font-bold text-white"
+                  aria-hidden="true"
+                >
                   AI
                 </span>
                 <div className="rounded-2xl rounded-tl-md bg-subtle px-4 py-3">
-                  <span className="mb-1.5 inline-block rounded-full bg-mid-ring px-2 py-0.5 text-xs font-bold text-ink">Hint 1 of 2</span>
+                  <span className="mb-1.5 inline-block rounded-full bg-mid-ring px-2 py-0.5 text-xs font-bold text-ink">
+                    Hint 1 of 2
+                  </span>
                   <p className="m-0">
-                    You found the first middle element and the right direction. What are low and high at the start, and how does low
-                    change after that first comparison?
+                    You found the first middle element and the right direction. What are low and high at the start, and how does
+                    low change after that first comparison?
                   </p>
                 </div>
               </div>
-              <figcaption className="mt-4 text-sm text-muted">The hint targets what&apos;s missing: the low/high updates.</figcaption>
+              <figcaption className="mt-4 text-sm text-muted">
+                The hint targets what&apos;s missing: the low/high updates.
+              </figcaption>
             </figure>
           </div>
         </section>
@@ -223,7 +246,9 @@ export default function HomePage() {
 
         {/* levels */}
         <section id="levels" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
-          <h2 className="m-0 text-3xl font-extrabold tracking-tight sm:text-4xl">{LEVELS.length} levels, from first steps to edge cases</h2>
+          <h2 className="m-0 text-3xl font-extrabold tracking-tight sm:text-4xl">
+            {LEVELS.length} levels, from first steps to edge cases
+          </h2>
           <ol className="mt-10 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
             {LEVELS.map((l) => (
               <li key={l.level} className="card flex flex-col p-5">
@@ -250,7 +275,10 @@ export default function HomePage() {
               <h2 className="m-0 text-3xl font-extrabold tracking-tight text-white">Ready when you are.</h2>
               <p className="mt-2 mb-0 text-lg text-white">Your first lesson takes about five minutes.</p>
             </div>
-            <Link href="/learn" className="inline-flex items-center rounded-xl bg-mid-ring px-6 py-3 font-semibold text-ink hover:brightness-95">
+            <Link
+              href="/learn"
+              className="inline-flex items-center rounded-xl bg-mid-ring px-6 py-3 font-semibold text-ink hover:brightness-95"
+            >
               Start learning
             </Link>
           </div>

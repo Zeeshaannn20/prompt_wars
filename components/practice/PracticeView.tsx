@@ -5,16 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { QuestionCard } from "./QuestionCard";
 import { setPractice, usePractice } from "@/lib/practiceStore";
 import { useActiveTimer } from "@/lib/useActiveTimer";
-import {
-  analytics,
-  formatMs,
-  REVIEW_GAP,
-  startNext,
-  submit,
-  type Analytics,
-  type AttemptRecord,
-} from "@/lib/practice";
-import { expectedFor, fieldsFor, LEVELS, QUESTION_BY_ID, QUESTIONS, type Question } from "@/lib/questions";
+import { analytics, formatMs, REVIEW_GAP, startNext, submit, type Analytics, type AttemptRecord } from "@/lib/practice";
+import { expectedFor, fieldsFor, getQuestion, LEVELS, QUESTIONS, type Question } from "@/lib/questions";
 
 interface LastResult {
   attempt: AttemptRecord;
@@ -29,9 +21,7 @@ export function PracticeView() {
   const timerKey = cur ? `${cur.qid}#${state.attempts.length}` : null;
   const timer = useActiveTimer(timerKey);
   const a = analytics(state);
-  const pendingReason = cur?.isRepeat
-    ? [...state.attempts].reverse().find((x) => x.qid === cur.qid)?.reviewReason
-    : undefined;
+  const pendingReason = cur?.isRepeat ? [...state.attempts].reverse().find((x) => x.qid === cur.qid)?.reviewReason : undefined;
 
   function begin() {
     setLast(null);
@@ -48,7 +38,7 @@ export function PracticeView() {
     if (r.kind === "finished") setLast({ attempt: r.attempt, before, previousMs: prev?.ms });
   }
 
-  const question = cur ? QUESTION_BY_ID.get(cur.qid)! : null;
+  const question = cur ? getQuestion(cur.qid) : null;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -94,12 +84,7 @@ function Intro({ a, onStart }: { a: Analytics; onStart: () => void }) {
         <li>The clock only runs while this tab is open.</li>
         <li>Your progress is saved in this browser only.</li>
       </ul>
-      <button
-        type="button"
-        onClick={onStart}
-        autoFocus
-        className="btn-primary px-6 py-3 text-lg"
-      >
+      <button type="button" onClick={onStart} autoFocus className="btn-primary px-6 py-3 text-lg">
         {fresh ? "Start question 1" : "Continue"}
       </button>
     </section>
@@ -136,7 +121,7 @@ function answerText(q: Question): string {
 
 function ResultPanel({ result, after, onNext }: { result: LastResult; after: Analytics; onNext: () => void }) {
   const { attempt, previousMs } = result;
-  const q = QUESTION_BY_ID.get(attempt.qid)!;
+  const q = getQuestion(attempt.qid);
   const o = OUTCOME_TEXT[attempt.outcome];
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => headingRef.current?.focus(), []);
@@ -191,11 +176,7 @@ function ResultPanel({ result, after, onNext }: { result: LastResult; after: Ana
             See your results
           </Link>
         ) : (
-          <button
-            type="button"
-            onClick={onNext}
-            className="btn-primary px-6 py-3"
-          >
+          <button type="button" onClick={onNext} className="btn-primary px-6 py-3">
             Next question
           </button>
         )}
@@ -235,13 +216,8 @@ function Finished({ a }: { a: Analytics }) {
   );
 }
 
-/** One marker colour per level, used for the level badge and its progress line. */
-export const LEVEL_COLOR: Record<number, string> = {
-  1: "var(--color-found-fill)",
-  2: "var(--color-found-fill)",
-  3: "var(--color-found-fill)",
-  4: "var(--color-found-fill)",
-};
+/** Progress bars use the "mastered" green. */
+const MASTERED_FILL = "var(--color-found-fill)";
 
 export function StatsPanel({ a }: { a: Analytics }) {
   return (
@@ -271,8 +247,7 @@ export function StatsPanel({ a }: { a: Analytics }) {
             <li key={l.level}>
               <div className="mb-1.5 flex justify-between gap-3 text-sm">
                 <span>
-                  <span className="font-semibold">Level {l.level}</span>{" "}
-                  {l.name}
+                  <span className="font-semibold">Level {l.level}</span> {l.name}
                 </span>
                 <span className="font-mono text-muted">
                   {l.mastered}/{l.total}
@@ -281,7 +256,7 @@ export function StatsPanel({ a }: { a: Analytics }) {
               <div className="h-2 overflow-hidden rounded-full bg-subtle" aria-hidden="true">
                 <div
                   className="h-full rounded-full motion-safe:transition-[width] motion-safe:duration-500"
-                  style={{ width: `${(l.mastered / l.total) * 100}%`, background: LEVEL_COLOR[l.level] }}
+                  style={{ width: `${(l.mastered / l.total) * 100}%`, background: MASTERED_FILL }}
                 />
               </div>
             </li>
@@ -295,7 +270,7 @@ export function StatsPanel({ a }: { a: Analytics }) {
           <ul className="m-0 grid list-none gap-1.5 p-0 text-sm">
             {a.upcoming.slice(0, 5).map((r, i) => (
               <li key={`${r.qid}-${i}`} className="flex justify-between gap-2">
-                <span>Question {QUESTION_BY_ID.get(r.qid)!.order}</span>
+                <span>Question {getQuestion(r.qid).order}</span>
                 <span className="font-mono text-muted">{r.inQuestions === 0 ? "next" : `in ${r.inQuestions}`}</span>
               </li>
             ))}

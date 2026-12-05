@@ -95,7 +95,6 @@ export const CARD_TEST_CASES = [
 
 export function describeDecision(step: TraceStep, target: number): string {
   if (step.decision === "found") return `${step.value} equals ${target}: found at index ${step.mid}.`;
-  if (step.decision === "go-right")
-    return `${step.value} is smaller than ${target}, so set low = mid + 1 = ${step.newLow}.`;
+  if (step.decision === "go-right") return `${step.value} is smaller than ${target}, so set low = mid + 1 = ${step.newLow}.`;
   return `${step.value} is greater than ${target}, so set high = mid - 1 = ${step.newHigh}.`;
 }

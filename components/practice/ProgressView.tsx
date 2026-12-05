@@ -6,7 +6,7 @@ import { TimeChart } from "./TimeChart";
 import { StatsPanel } from "./PracticeView";
 import { resetPractice, usePractice } from "@/lib/practiceStore";
 import { analytics, formatMs, rankFor } from "@/lib/practice";
-import { QUESTION_BY_ID, TAG_TEXT } from "@/lib/questions";
+import { getQuestion, TAG_TEXT } from "@/lib/questions";
 
 const OUTCOME_SHORT = { correct: "Right", "correct-after-retry": "2nd try", wrong: "Wrong" } as const;
 
@@ -29,10 +29,7 @@ export function ProgressView() {
               A question counts as mastered when you get it right first time, without a hint, at your normal pace.
             </p>
           </div>
-          <Link
-            href="/practice"
-            className="btn-primary px-6 py-3"
-          >
+          <Link href="/practice" className="btn-primary px-6 py-3">
             {a.answered === 0 ? "Start practice" : a.finished ? "Review practice" : "Continue practice"}
           </Link>
         </div>
@@ -43,7 +40,11 @@ export function ProgressView() {
         <Kpi label="Wrong answers" value={a.wrongAnswers} color="var(--color-warn)" />
         <Kpi label="Repeated" value={a.repeats} color="var(--color-high)" />
         <Kpi label="Average time" value={formatMs(a.avgMs)} note="per question" color="var(--color-ink)" />
-        <Kpi label="Right first time" value={a.answered ? `${a.firstTryCorrect} of ${a.answered}` : "–"} color="var(--color-found)" />
+        <Kpi
+          label="Right first time"
+          value={a.answered ? `${a.firstTryCorrect} of ${a.answered}` : "–"}
+          color="var(--color-found)"
+        />
         <Kpi label="Hints used" value={a.hintsUsed} color="var(--color-action)" />
       </dl>
 
@@ -72,11 +73,21 @@ export function ProgressView() {
                   <table className="w-full min-w-[30rem] border-collapse text-left">
                     <thead>
                       <tr className="border-b border-rule text-sm text-muted">
-                        <th scope="col" className="py-2 pr-3 font-bold">Question</th>
-                        <th scope="col" className="py-2 pr-3 font-bold">Times seen</th>
-                        <th scope="col" className="py-2 pr-3 font-bold">First</th>
-                        <th scope="col" className="py-2 pr-3 font-bold">Latest</th>
-                        <th scope="col" className="py-2 font-bold">Change</th>
+                        <th scope="col" className="py-2 pr-3 font-bold">
+                          Question
+                        </th>
+                        <th scope="col" className="py-2 pr-3 font-bold">
+                          Times seen
+                        </th>
+                        <th scope="col" className="py-2 pr-3 font-bold">
+                          First
+                        </th>
+                        <th scope="col" className="py-2 pr-3 font-bold">
+                          Latest
+                        </th>
+                        <th scope="col" className="py-2 font-bold">
+                          Change
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -86,7 +97,7 @@ export function ProgressView() {
                           <tr key={c.qid} className="border-b border-rule/70">
                             <th scope="row" className="py-2.5 pr-3 font-normal">
                               <span className="font-bold">{c.order}.</span>{" "}
-                              <span className="text-muted">{TAG_TEXT[QUESTION_BY_ID.get(c.qid)!.misconceptionTag]}</span>
+                              <span className="text-muted">{TAG_TEXT[getQuestion(c.qid).misconceptionTag]}</span>
                             </th>
                             <td className="py-2.5 pr-3 font-mono">{c.times}</td>
                             <td className="py-2.5 pr-3 font-mono">
@@ -120,9 +131,7 @@ export function ProgressView() {
                     <li key={t.tag}>
                       <div className="mb-1 flex justify-between gap-3">
                         <span>{TAG_TEXT[t.tag] ?? t.tag}</span>
-                        <span className="font-mono text-muted">
-                          {t.wrong} wrong
-                        </span>
+                        <span className="font-mono text-muted">{t.wrong} wrong</span>
                       </div>
                       <div className="h-2 overflow-hidden rounded-full bg-rule" aria-hidden="true">
                         <div className="h-full rounded-full bg-warn" style={{ width: `${(t.wrong / max) * 100}%` }} />
@@ -157,7 +166,11 @@ export function ProgressView() {
                 >
                   Clear my progress
                 </button>
-                <button type="button" onClick={() => setConfirmReset(false)} className="rounded-md px-4 py-2 font-bold text-action">
+                <button
+                  type="button"
+                  onClick={() => setConfirmReset(false)}
+                  className="rounded-md px-4 py-2 font-bold text-action"
+                >
                   Keep it
                 </button>
               </div>

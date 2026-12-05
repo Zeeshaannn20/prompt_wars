@@ -59,7 +59,9 @@ export function QuestionCard({ question: q, isRepeat, repeatReason, tries, elaps
       <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
         <span className="rounded-full bg-action-soft px-2.5 py-0.5 font-semibold text-action-strong">Level {q.level}</span>
         <span className="font-semibold text-muted">{q.levelName}</span>
-        <span className="text-muted">· Question {q.order} of {QUESTIONS.length}</span>
+        <span className="text-muted">
+          · Question {q.order} of {QUESTIONS.length}
+        </span>
         {isRepeat && <span className="rounded-full bg-mid-ring px-2.5 py-0.5 font-bold text-ink">Repeat</span>}
         <span
           className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-paper px-2.5 py-0.5 font-mono tabular-nums text-muted"
@@ -98,7 +100,10 @@ export function QuestionCard({ question: q, isRepeat, repeatReason, tries, elaps
         <p role="alert" className="mt-5 mb-0 rounded-md bg-warn-soft px-4 py-3 text-warn">
           <strong>Not quite.</strong>{" "}
           {fields.length > 1
-            ? `Check: ${fields.filter((f) => wrong.includes(f.key)).map((f) => f.label).join(", ")}. `
+            ? `Check: ${fields
+                .filter((f) => wrong.includes(f.key))
+                .map((f) => f.label)
+                .join(", ")}. `
             : ""}
           Read the hint below and try once more.
         </p>
@@ -123,11 +128,7 @@ export function QuestionCard({ question: q, isRepeat, repeatReason, tries, elaps
         >
           {hintsShown >= q.hints.length ? "No more hints" : `Show hint ${hintsShown + 1} of ${q.hints.length}`}
         </button>
-        <button
-          type="submit"
-          disabled={!complete}
-          className="btn-primary px-6 py-2.5 disabled:opacity-40"
-        >
+        <button type="submit" disabled={!complete} className="btn-primary px-6 py-2.5 disabled:opacity-40">
           {tries > 0 ? "Check again" : "Check answer"}
         </button>
       </div>
@@ -211,10 +212,21 @@ function FieldInput({
             <label
               key={o.id}
               className={`group flex cursor-pointer items-center gap-3 rounded-xl border-2 px-3.5 py-3 transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-action ${
-                value === o.id ? "border-action bg-action-soft" : invalid ? "border-warn-fill/50 hover:border-warn-fill" : "border-rule hover:border-action/40 hover:bg-paper"
+                value === o.id
+                  ? "border-action bg-action-soft"
+                  : invalid
+                    ? "border-warn-fill/50 hover:border-warn-fill"
+                    : "border-rule hover:border-action/40 hover:bg-paper"
               }`}
             >
-              <input type="radio" name={id} value={o.id} checked={value === o.id} onChange={() => onChange(o.id)} className="sr-only" />
+              <input
+                type="radio"
+                name={id}
+                value={o.id}
+                checked={value === o.id}
+                onChange={() => onChange(o.id)}
+                className="sr-only"
+              />
               <span
                 className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold transition-colors ${
                   value === o.id ? "bg-action text-white" : "bg-subtle text-ink group-hover:bg-action-soft"

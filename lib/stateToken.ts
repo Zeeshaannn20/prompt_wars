@@ -28,10 +28,15 @@ export function decodeState(token: unknown): RunState | null {
     const valid =
       s.v === 1 &&
       (s.status === "active" || s.status === "ended") &&
-      Number.isInteger(s.turn) && s.turn >= 0 && s.turn <= 3 &&
-      Number.isInteger(s.hintsUsed) && s.hintsUsed >= 0 && s.hintsUsed <= 2 &&
+      Number.isInteger(s.turn) &&
+      s.turn >= 0 &&
+      s.turn <= 3 &&
+      Number.isInteger(s.hintsUsed) &&
+      s.hintsUsed >= 0 &&
+      s.hintsUsed <= 2 &&
       typeof s.clarifyUsed === "boolean" &&
-      Array.isArray(s.seen) && Array.isArray(s.hintsGiven);
+      Array.isArray(s.seen) &&
+      Array.isArray(s.hintsGiven);
     return valid ? s : null;
   } catch {
     return null;

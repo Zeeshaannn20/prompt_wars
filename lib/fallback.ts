@@ -4,7 +4,7 @@
  * Hints follow the card's suggested progression (§3E) and never state the mid
  * sequence or the final index.
  */
-import { describeDecision, REFERENCE, REQUIRED_ITEMS, type RequiredItemId } from "./concept";
+import { describeDecision, REFERENCE, type RequiredItemId } from "./concept";
 import type { InputClass } from "./guard";
 import type { Label, Misconception } from "./types";
 
@@ -30,18 +30,14 @@ const HINT_1: Record<Misconception | "DEFAULT", string> = {
     "Binary Search doesn't check elements one by one. Put low at the first index and high at the last, then work out mid = floor((low + high) / 2). Is the element at mid smaller or larger than 31?",
   WRONG_MID:
     "Check your first middle index. With low and high at the two ends of the array, what does floor((low + high) / 2) give? Indexes start at 0.",
-  LOW_EQ_MID:
-    "The middle element has already been compared with 31. Should the new low include mid, or start just after it?",
-  HIGH_EQ_MID:
-    "The middle element has already been compared with 31. Should the new high include mid, or end just before it?",
+  LOW_EQ_MID: "The middle element has already been compared with 31. Should the new low include mid, or start just after it?",
+  HIGH_EQ_MID: "The middle element has already been compared with 31. Should the new high include mid, or end just before it?",
   MISSING_UPDATES:
     "You have a middle element. After comparing it with 31, which pointer moves, low or high, and to what value? Try writing low and high for every iteration.",
   MISSING_ITERATIONS:
     "You've started the search. What range is left after the first comparison, and which middle element do you check next? Keep going until the middle element equals 31.",
-  WRONG_COUNT:
-    "Count only the middle elements you actually compared with 31. How many iterations did your search take?",
-  WRONG_INDEX:
-    "Indexes start at 0. Recount the position of the element you found, starting from 0 at the first element.",
+  WRONG_COUNT: "Count only the middle elements you actually compared with 31. How many iterations did your search take?",
+  WRONG_INDEX: "Indexes start at 0. Recount the position of the element you found, starting from 0 at the first element.",
 };
 
 export function offlineHint(level: 1 | 2, misconception: Misconception | undefined, missing: RequiredItemId[]): string {
@@ -75,7 +71,9 @@ export function offlineNudge(): string {
 export function solutionLines(): string[] {
   return [
     `Start with low = ${REFERENCE.steps[0].low} and high = ${REFERENCE.steps[0].high}.`,
-    ...REFERENCE.steps.map((s) => `Iteration ${s.iteration}: mid = ${s.mid}, value ${s.value}. ${describeDecision(s, REFERENCE.target)}`),
+    ...REFERENCE.steps.map(
+      (s) => `Iteration ${s.iteration}: mid = ${s.mid}, value ${s.value}. ${describeDecision(s, REFERENCE.target)}`,
+    ),
     `${REFERENCE.inspected} middle elements were inspected out of ${REFERENCE.array.length}.`,
   ];
 }
@@ -117,5 +115,3 @@ export function nextStep(seen: Misconception[]): string {
   if (last) return NEXT_STEP[last];
   return "Extension: trace a search where the target is absent, such as 6 in [1, 4, 7, 10, 13], and watch the loop stop when low becomes greater than high.";
 }
-
-export const ALL_ITEMS = REQUIRED_ITEMS.map((i) => i.id);

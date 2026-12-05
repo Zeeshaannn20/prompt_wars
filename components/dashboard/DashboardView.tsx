@@ -5,7 +5,7 @@ import { usePractice } from "@/lib/practiceStore";
 import { analytics, formatMs, peekNext, rankFor } from "@/lib/practice";
 import { useLessonProgress } from "@/lib/lessonStore";
 import { SLIDES } from "@/lib/lesson";
-import { QUESTION_BY_ID, TAG_TEXT } from "@/lib/questions";
+import { getQuestion, TAG_TEXT } from "@/lib/questions";
 
 export function DashboardView() {
   const lesson = useLessonProgress();
@@ -15,7 +15,7 @@ export function DashboardView() {
   const lessonSteps = Math.min(SLIDES.length, lesson.slide + 1);
   const lessonPct = lesson.done ? 100 : lesson.slide === 0 ? 0 : Math.round((lessonSteps / SLIDES.length) * 100);
   const upNext = practice.current ? { qid: practice.current.qid, isRepeat: practice.current.isRepeat } : peekNext(practice);
-  const nextQ = upNext ? QUESTION_BY_ID.get(upNext.qid)! : null;
+  const nextQ = upNext ? getQuestion(upNext.qid) : null;
   const isNew = a.answered === 0 && lesson.slide === 0;
 
   const next = !lesson.done
@@ -68,7 +68,10 @@ export function DashboardView() {
             </h2>
             <p className="m-0 max-w-[50ch] text-white">{next.body}</p>
           </div>
-          <Link href={next.href} className="relative inline-flex items-center rounded-xl bg-white px-6 py-3 font-semibold text-action-strong hover:bg-action-soft">
+          <Link
+            href={next.href}
+            className="relative inline-flex items-center rounded-xl bg-white px-6 py-3 font-semibold text-action-strong hover:bg-action-soft"
+          >
             {next.cta}
           </Link>
         </div>
@@ -99,7 +102,14 @@ export function DashboardView() {
             href="/practice"
             link={a.answered ? "Continue" : "Start"}
           />
-          <JourneyStep n={3} title="Tutor challenge" status="Explain a full trace to the tutor" done={false} href="/challenge" link="Try it" />
+          <JourneyStep
+            n={3}
+            title="Tutor challenge"
+            status="Explain a full trace to the tutor"
+            done={false}
+            href="/challenge"
+            link="Try it"
+          />
         </ol>
       </section>
 
@@ -151,11 +161,13 @@ export function DashboardView() {
               Coming back for review
             </h2>
             {a.upcoming.length === 0 ? (
-              <p className="m-0 text-muted">Nothing queued. Questions you miss, need a hint on, or answer slowly will show up here.</p>
+              <p className="m-0 text-muted">
+                Nothing queued. Questions you miss, need a hint on, or answer slowly will show up here.
+              </p>
             ) : (
               <ul className="m-0 grid list-none gap-2 p-0">
                 {a.upcoming.slice(0, 4).map((r, i) => {
-                  const q = QUESTION_BY_ID.get(r.qid)!;
+                  const q = getQuestion(r.qid);
                   return (
                     <li key={`${r.qid}-${i}`} className="flex items-center justify-between gap-3 text-sm">
                       <span>
@@ -196,7 +208,21 @@ export function DashboardView() {
   );
 }
 
-function JourneyStep({ n, title, status, done, href, link }: { n: number; title: string; status: string; done: boolean; href: string; link: string }) {
+function JourneyStep({
+  n,
+  title,
+  status,
+  done,
+  href,
+  link,
+}: {
+  n: number;
+  title: string;
+  status: string;
+  done: boolean;
+  href: string;
+  link: string;
+}) {
   return (
     <li className="card flex items-center gap-4 p-4">
       <span

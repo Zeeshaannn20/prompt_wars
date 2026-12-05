@@ -46,6 +46,13 @@ export const QUESTIONS: Question[] = (bank.questions as unknown as Question[]).s
 export const LEVELS: Level[] = bank.levels;
 export const QUESTION_BY_ID = new Map(QUESTIONS.map((q) => [q.id, q]));
 
+/** Look up a question by id; throws a clear error instead of returning undefined. */
+export function getQuestion(id: string): Question {
+  const q = QUESTION_BY_ID.get(id);
+  if (!q) throw new Error(`Unknown question id: ${id}`);
+  return q;
+}
+
 /** One input the learner fills in. MCQ and numeric questions have a single field. */
 export interface Field {
   key: string;

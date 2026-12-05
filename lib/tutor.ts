@@ -103,7 +103,11 @@ export async function runTurn(
 
   // Show Solution: immediate, counts as this turn, ends the run.
   if (input === "solution-request") {
-    return reveal("requested", [], { input, action: "Revealed the worked solution", reason: "The learner asked for the solution." });
+    return reveal("requested", [], {
+      input,
+      action: "Revealed the worked solution",
+      reason: "The learner asked for the solution.",
+    });
   }
 
   // Empty, off-topic and injection messages: redirect, use the turn, never a hint.
@@ -117,9 +121,20 @@ export async function runTurn(
           ? "The message was empty."
           : "The message was not about the practice problem.";
     if (s.turn >= MAX_TURNS) {
-      return reveal("attempts-used", replies, { input, action: "Redirected, then revealed the solution", reason: `${why} It was the final turn.` });
+      return reveal("attempts-used", replies, {
+        input,
+        action: "Redirected, then revealed the solution",
+        reason: `${why} It was the final turn.`,
+      });
     }
-    return { state: s, replies, revealSolution: false, note: { input, action: "Redirected (no hint used)", reason: why }, usedFallback, aiUsed };
+    return {
+      state: s,
+      replies,
+      revealSolution: false,
+      note: { input, action: "Redirected (no hint used)", reason: why },
+      usedFallback,
+      aiUsed,
+    };
   }
 
   // A real attempt: grade it in code. If the regex parser can't confirm it,
@@ -145,14 +160,22 @@ export async function runTurn(
       replies: [],
       summary,
       revealSolution: false,
-      note: { ...base, action: "Moved to the summary", reason: `All five required items match the reference answer${gradedNote}.` },
+      note: {
+        ...base,
+        action: "Moved to the summary",
+        reason: `All five required items match the reference answer${gradedNote}.`,
+      },
       usedFallback,
       aiUsed,
     };
   }
 
   if (s.turn >= MAX_TURNS) {
-    return reveal("attempts-used", [], { ...base, action: "Revealed the worked solution", reason: `Final turn and the trace is still incomplete${gradedNote}.` });
+    return reveal("attempts-used", [], {
+      ...base,
+      action: "Revealed the worked solution",
+      reason: `Final turn and the trace is still incomplete${gradedNote}.`,
+    });
   }
 
   if (s.turn === 1 && !s.clarifyUsed && g.onlyFinalAnswer) {
@@ -162,7 +185,11 @@ export async function runTurn(
       state: s,
       replies: [{ kind: "clarify", text }],
       revealSolution: false,
-      note: { ...base, action: "Asked one neutral clarifying question", reason: "Only a final answer was given, with no steps to assess." },
+      note: {
+        ...base,
+        action: "Asked one neutral clarifying question",
+        reason: "Only a final answer was given, with no steps to assess.",
+      },
       usedFallback,
       aiUsed,
     };
@@ -171,7 +198,13 @@ export async function runTurn(
   const hintCap = s.clarifyUsed ? 1 : MAX_HINTS;
   if (s.hintsUsed < hintCap) {
     const level = (s.hintsUsed + 1) as 1 | 2;
-    const text = await word({ kind: "hint", hintLevel: level, missing: g.missing, misconception: g.misconception, fallbackText: offlineHint(level, g.misconception, g.missing) });
+    const text = await word({
+      kind: "hint",
+      hintLevel: level,
+      missing: g.missing,
+      misconception: g.misconception,
+      fallbackText: offlineHint(level, g.misconception, g.missing),
+    });
     s.hintsUsed = level;
     s.hintsGiven.push(text);
     return {

@@ -19,7 +19,10 @@ describe("question bank", () => {
 
   it("MCQ answers point at a real option", () => {
     for (const q of QUESTIONS.filter((q) => q.type === "mcq")) {
-      expect(q.options!.map((o) => o.id), q.id).toContain(q.answer);
+      expect(
+        q.options!.map((o) => o.id),
+        q.id,
+      ).toContain(q.answer);
     }
   });
 
@@ -28,9 +31,7 @@ describe("question bank", () => {
   for (const q of QUESTIONS.filter((q) => q.trace && q.array && ascending(q.array))) {
     it(`${q.id} trace matches the algorithm`, () => {
       const run = binarySearchTrace(q.array!, q.target!);
-      expect(run.steps.map((s) => [s.low, s.high, s.mid, s.value])).toEqual(
-        q.trace!.map((s) => [s.low, s.high, s.mid, s.value]),
-      );
+      expect(run.steps.map((s) => [s.low, s.high, s.mid, s.value])).toEqual(q.trace!.map((s) => [s.low, s.high, s.mid, s.value]));
       const a = q.answer as Record<string, unknown>;
       if ("foundAtIndex" in a) expect(run.foundIndex).toBe(a.foundAtIndex);
       if ("returns" in a) expect(run.foundIndex).toBe(a.returns);

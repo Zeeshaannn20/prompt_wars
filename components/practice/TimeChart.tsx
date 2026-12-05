@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { formatMs, type AttemptRecord } from "@/lib/practice";
-import { QUESTION_BY_ID } from "@/lib/questions";
+import { getQuestion } from "@/lib/questions";
 
 const OUTCOME = {
   correct: { label: "Right first time", fill: "var(--color-found-fill)" },
@@ -49,11 +49,30 @@ export function TimeChart({ attempts, avgMs }: { attempts: AttemptRecord[]; avgM
       </ul>
 
       <div className="relative">
-        <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={`Seconds spent on each of ${attempts.length} answered questions.`}>
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          className="block h-auto w-full"
+          role="img"
+          aria-label={`Seconds spent on each of ${attempts.length} answered questions.`}
+        >
           {ticks.map((t) => (
             <g key={t}>
-              <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke={t === 0 ? "var(--color-out)" : "var(--color-rule)"} strokeWidth={1} />
-              <text x={PAD.l - 8} y={y(t) + 4} textAnchor="end" fontSize="11" fill="var(--color-muted)" fontFamily="var(--font-mono)">
+              <line
+                x1={PAD.l}
+                x2={W - PAD.r}
+                y1={y(t)}
+                y2={y(t)}
+                stroke={t === 0 ? "var(--color-out)" : "var(--color-rule)"}
+                strokeWidth={1}
+              />
+              <text
+                x={PAD.l - 8}
+                y={y(t) + 4}
+                textAnchor="end"
+                fontSize="11"
+                fill="var(--color-muted)"
+                fontFamily="var(--font-mono)"
+              >
                 {t}s
               </text>
             </g>
@@ -71,7 +90,7 @@ export function TimeChart({ attempts, avgMs }: { attempts: AttemptRecord[]; avgM
                 key={a.seq}
                 tabIndex={0}
                 role="img"
-                aria-label={`Question ${QUESTION_BY_ID.get(a.qid)!.order}${a.isRepeat ? " (repeat)" : ""}: ${formatMs(a.ms)}, ${OUTCOME[a.outcome].label}`}
+                aria-label={`Question ${getQuestion(a.qid).order}${a.isRepeat ? " (repeat)" : ""}: ${formatMs(a.ms)}, ${OUTCOME[a.outcome].label}`}
                 onMouseEnter={() => setHover(i)}
                 onMouseLeave={() => setHover(null)}
                 onFocus={() => setHover(i)}
@@ -92,7 +111,15 @@ export function TimeChart({ attempts, avgMs }: { attempts: AttemptRecord[]; avgM
 
           {avgS !== null && (
             <g aria-hidden="true">
-              <line x1={PAD.l} x2={W - PAD.r} y1={y(avgS)} y2={y(avgS)} stroke="var(--color-ink)" strokeWidth={1.5} strokeDasharray="5 4" />
+              <line
+                x1={PAD.l}
+                x2={W - PAD.r}
+                y1={y(avgS)}
+                y2={y(avgS)}
+                stroke="var(--color-ink)"
+                strokeWidth={1.5}
+                strokeDasharray="5 4"
+              />
               <text x={W - PAD.r} y={y(avgS) - 6} textAnchor="end" fontSize="12" fontWeight="700" fill="var(--color-ink)">
                 average {formatMs(avgMs)}
               </text>
@@ -117,7 +144,7 @@ export function TimeChart({ attempts, avgMs }: { attempts: AttemptRecord[]; avgM
             role="status"
           >
             <p className="m-0 font-bold">
-              Question {QUESTION_BY_ID.get(h.qid)!.order}
+              Question {getQuestion(h.qid).order}
               {h.isRepeat ? " · repeat" : ""}
             </p>
             <p className="m-0 font-mono">{formatMs(h.ms)}</p>

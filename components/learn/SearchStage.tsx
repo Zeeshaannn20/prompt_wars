@@ -8,9 +8,27 @@ import { DEMOS, type DemoId } from "@/lib/lesson";
 const SYMBOL: Record<Branch, string> = { equal: "=", smaller: "<", greater: ">" };
 
 const PATHS: { id: Branch; title: string; rule: string; tone: string; soft: string }[] = [
-  { id: "equal", title: "Middle equals the target", rule: "Found it. Stop.", tone: "var(--color-found-fill)", soft: "var(--color-found-soft)" },
-  { id: "smaller", title: "Middle is smaller", rule: "Go right: low = mid + 1", tone: "var(--color-action)", soft: "var(--color-action-soft)" },
-  { id: "greater", title: "Middle is bigger", rule: "Go left: high = mid - 1", tone: "var(--color-action)", soft: "var(--color-action-soft)" },
+  {
+    id: "equal",
+    title: "Middle equals the target",
+    rule: "Found it. Stop.",
+    tone: "var(--color-found-fill)",
+    soft: "var(--color-found-soft)",
+  },
+  {
+    id: "smaller",
+    title: "Middle is smaller",
+    rule: "Go right: low = mid + 1",
+    tone: "var(--color-action)",
+    soft: "var(--color-action-soft)",
+  },
+  {
+    id: "greater",
+    title: "Middle is bigger",
+    rule: "Go left: high = mid - 1",
+    tone: "var(--color-action)",
+    soft: "var(--color-action-soft)",
+  },
 ];
 
 /** One animated demo in the lesson, advanced by the lesson's Next button. */
@@ -50,7 +68,9 @@ export function SearchStage({ demo, beatIndex }: { demo: DemoId; beatIndex: numb
 
       <section aria-label="The three possible moves">
         <p className="m-0 mb-2.5 text-sm font-semibold text-muted">
-          {canPick && !pick ? "Your call: which way does the search go? Pick one, or press Next." : "Every comparison takes exactly one of three moves"}
+          {canPick && !pick
+            ? "Your call: which way does the search go? Pick one, or press Next."
+            : "Every comparison takes exactly one of three moves"}
         </p>
         <ul className="m-0 grid list-none gap-2.5 p-0 sm:grid-cols-3">
           {PATHS.map((p) => {
@@ -60,7 +80,11 @@ export function SearchStage({ demo, beatIndex }: { demo: DemoId; beatIndex: numb
             const body = (
               <>
                 <span className="flex items-center gap-2.5 font-semibold text-ink">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-base font-bold text-white" style={{ background: p.tone }} aria-hidden="true">
+                  <span
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-base font-bold text-white"
+                    style={{ background: p.tone }}
+                    aria-hidden="true"
+                  >
                     {SYMBOL[p.id]}
                   </span>
                   {p.title}
@@ -79,7 +103,11 @@ export function SearchStage({ demo, beatIndex }: { demo: DemoId; beatIndex: numb
             return (
               <li key={p.id}>
                 {canPick && !pick ? (
-                  <button type="button" onClick={() => setPicks((s) => ({ ...s, [beatIndex]: p.id }))} className={`${cls} hover:border-action`}>
+                  <button
+                    type="button"
+                    onClick={() => setPicks((s) => ({ ...s, [beatIndex]: p.id }))}
+                    className={`${cls} hover:border-action`}
+                  >
                     {body}
                   </button>
                 ) : (

@@ -15,7 +15,13 @@ const NAV: { href: string; label: string; short: string; icon: IconName }[] = [
 ];
 
 function Icon({ name }: { name: IconName }) {
-  const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  const common = {
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.8,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+  };
   return (
     <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" aria-hidden="true">
       {name === "home" && (
@@ -67,7 +73,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="px-3">
           <Logo />
         </div>
-        <nav aria-label="Main" className="mt-8 flex-1">
+        <nav aria-label="Primary" className="mt-8 flex-1">
           {[
             { title: "Study", items: NAV.slice(0, 4) },
             { title: "Test yourself", items: NAV.slice(4) },
@@ -98,13 +104,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
         {!isActive(path, "/challenge") && (
-        <div className="rounded-xl bg-night p-4 text-white">
-          <p className="m-0 font-semibold">Ready to test yourself?</p>
-          <p className="mt-1 mb-3 text-sm text-night-muted">Explain one full search to the AI tutor. 3 attempts, 2 hints.</p>
-          <Link href="/challenge" className="inline-flex rounded-lg bg-mid-ring px-3 py-1.5 text-sm font-semibold text-ink hover:brightness-95">
-            Take the challenge
-          </Link>
-        </div>
+          <div className="rounded-xl bg-night p-4 text-white">
+            <p className="m-0 font-semibold">Ready to test yourself?</p>
+            <p className="mt-1 mb-3 text-sm text-night-muted">Explain one full search to the AI tutor. 3 attempts, 2 hints.</p>
+            <Link
+              href="/challenge"
+              className="inline-flex rounded-lg bg-mid-ring px-3 py-1.5 text-sm font-semibold text-ink hover:brightness-95"
+            >
+              Take the challenge
+            </Link>
+          </div>
         )}
       </aside>
 
@@ -116,12 +125,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </Link>
       </header>
 
-      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-5xl px-4 pt-6 pb-28 outline-none sm:px-6 lg:px-10 lg:pt-10 lg:pb-12">
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-5xl px-4 pt-6 pb-28 outline-none sm:px-6 lg:px-10 lg:pt-10 lg:pb-12"
+      >
         {children}
       </main>
 
       {/* mobile tab bar */}
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 border-t border-rule bg-surface lg:hidden">
+      <nav aria-label="Primary (mobile)" className="fixed inset-x-0 bottom-0 z-20 border-t border-rule bg-surface lg:hidden">
         <ul className="m-0 grid list-none grid-cols-5 p-0">
           {NAV.map((n) => {
             const active = isActive(path, n.href);
