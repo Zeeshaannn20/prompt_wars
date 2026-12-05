@@ -28,7 +28,7 @@ There are no accounts. Lesson and practice progress are stored only in the brows
 - **Tailwind CSS 4**: styling, with a 4-colour palette checked for colour-blind safety.
 - **Gemini API (free tier)**: `gemini-flash-lite-latest`, then `gemini-flash-latest`, with optional backup keys; **Groq** (free tier) is an optional extra provider.
 - **Zod**: validates every AI response before it is used.
-- **Vitest + Testing Library**: 85 automated tests, including UI tests. **GitHub Actions CI** runs lint, typecheck, tests and the build on every push.
+- **Vitest + Testing Library**: 87 automated tests, including UI tests. **GitHub Actions CI** runs lint, typecheck, tests and the build on every push.
 - **Vercel Hobby**: free hosting with serverless functions.
 
 No paid services, external datasets or extra learning material are used.
@@ -151,16 +151,16 @@ All prompts are in [`lib/prompts.ts`](lib/prompts.ts).
 npm test
 ```
 
-85 tests across 6 files:
+87 tests across 6 files:
 
-| File                      | Tests | Covers                                                                                                              |
-| ------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------- |
-| `tests/flow.test.ts`      | 17    | The judge scenarios, clarification cap, answer leaks, signed state                                                  |
-| `tests/ai.test.ts`        | 30    | Provider fallback, backup keys, time budget, invalid JSON, leak check, injection, extraction, API route limits      |
-| `tests/questions.test.ts` | 16    | Question bank traces checked against the real algorithm; bank limited to core Binary Search                         |
-| `tests/practice.test.ts`  | 7     | Adaptive repeat scheduling, analytics, cleaning old saved progress                                                  |
-| `tests/animation.test.ts` | 5     | Lesson animation correctness; the lesson never shows the practice answer                                            |
-| `tests/ui.test.tsx`       | 10    | Tutor UI: problem always visible, status meters, offline label, accessible chat log, Show Solution confirm, summary |
+| File                      | Tests | Covers                                                                                                                    |
+| ------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------- |
+| `tests/flow.test.ts`      | 17    | The judge scenarios, clarification cap, answer leaks, signed state                                                        |
+| `tests/ai.test.ts`        | 30    | Provider fallback, backup keys, time budget, invalid JSON, leak check, injection, extraction, API route limits            |
+| `tests/questions.test.ts` | 16    | Question bank traces checked against the real algorithm; bank limited to core Binary Search                               |
+| `tests/practice.test.ts`  | 7     | Adaptive repeat scheduling, analytics, cleaning old saved progress                                                        |
+| `tests/animation.test.ts` | 5     | Lesson animation correctness; the lesson never shows the practice answer                                                  |
+| `tests/ui.test.tsx`       | 12    | Tutor UI: problem always visible, status meters, offline label, accessible chat log, Show Solution confirm, summary, logo |
 
 The AI is mocked in tests, so they run without a key or network. Coverage of the core logic and tutor UI (`npm run test:coverage`): about 86% of lines, 87% of branches and 89% of functions.
 

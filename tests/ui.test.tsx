@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { Logo, MARK_CELLS, MARK_POINTER } from "@/components/shell/Brand";
 import { Composer } from "@/components/tutor/Composer";
 import { Conversation } from "@/components/tutor/Conversation";
 import { DecisionLog } from "@/components/tutor/DecisionLog";
@@ -116,5 +118,20 @@ describe("DecisionLog", () => {
       <DecisionLog notes={[{ input: "injection", action: "Redirected (no hint used)", reason: "Tried to change the rules." }]} />,
     );
     expect(screen.getByText("Blocked: tutor rules unchanged.")).toBeTruthy();
+  });
+});
+
+describe("Logo", () => {
+  it("is one labelled link with a decorative mark", () => {
+    render(<Logo />);
+    const link = screen.getByRole("link", { name: "Midpoint home" });
+    expect(link.getAttribute("href")).toBe("/");
+    expect(link.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("matches the favicon, so the tab icon and the header mark never drift", () => {
+    const svg = readFileSync("app/icon.svg", "utf8");
+    for (const c of MARK_CELLS) expect(svg).toContain(`x="${c.x}" y="${c.y}" width="4.4" height="${c.h}"`);
+    expect(svg).toContain(`d="${MARK_POINTER}"`);
   });
 });
