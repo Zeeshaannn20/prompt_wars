@@ -169,7 +169,7 @@ export function Conversation({ messages, maxHints, pending }: { messages: ChatMe
         m.role === "learner" ? (
           <li key={i} className="flex justify-end">
             <div className="max-w-[40rem] rounded-2xl rounded-tr-md bg-action px-4 py-3 text-white">
-              <p className="m-0 mb-1 text-xs font-semibold text-white/75">You</p>
+              <p className="m-0 mb-1 text-xs font-semibold text-white">You</p>
               <p className="m-0 whitespace-pre-wrap break-words">
                 {m.isSolutionRequest ? <em>Asked to see the solution</em> : m.text || <em>(empty message)</em>}
               </p>

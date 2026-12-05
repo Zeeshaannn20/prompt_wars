@@ -248,7 +248,7 @@ export default function HomePage() {
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 rounded-3xl bg-action px-8 py-12 sm:px-12">
             <div>
               <h2 className="m-0 text-3xl font-extrabold tracking-tight text-white">Ready when you are.</h2>
-              <p className="mt-2 mb-0 text-lg text-white/85">Your first lesson takes about five minutes.</p>
+              <p className="mt-2 mb-0 text-lg text-white">Your first lesson takes about five minutes.</p>
             </div>
             <Link href="/learn" className="inline-flex items-center rounded-xl bg-mid-ring px-6 py-3 font-semibold text-ink hover:brightness-95">
               Start learning

@@ -2,9 +2,9 @@
 
 Midpoint is an AI learning companion built for the PromptWars challenge **"The AI Learning Companion: Teach, Don't Tell."** The learner explains how Binary Search finds a target. The tutor reads the attempt, finds the gap, and responds with Socratic questions and up to two progressive hints. It never just hands over the answer.
 
-- **Live demo:** _add the Vercel URL here after deployment_ (no login needed)
+- **Live demo:** https://prompt-wars-eceb.vercel.app (no login needed)
 - **Repository:** https://github.com/Zeeshaannn20/prompt_wars
-- **Start here as a judge:** open **`/challenge`** (the Tutor challenge). Every required scenario runs there.
+- **Start here as a judge:** open **[/challenge](https://prompt-wars-eceb.vercel.app/challenge)** (the Tutor challenge). Every required scenario runs there.
 
 ## Project description (150 words or fewer)
 

@@ -62,11 +62,11 @@ export function DashboardView() {
         <div className="absolute right-24 -bottom-12 h-28 w-28 rounded-full bg-mid-ring/90" aria-hidden="true" />
         <div className="relative flex flex-wrap items-center justify-between gap-5 p-6 sm:p-8">
           <div className="min-w-[15rem] flex-1">
-            <p className="m-0 text-sm font-semibold text-white/80">Next step</p>
+            <p className="m-0 text-sm font-semibold text-white">Next step</p>
             <h2 id="next-title" className="mt-1 mb-1 text-2xl font-extrabold tracking-tight sm:text-[1.75rem]">
               {next.title}
             </h2>
-            <p className="m-0 max-w-[50ch] text-white/85">{next.body}</p>
+            <p className="m-0 max-w-[50ch] text-white">{next.body}</p>
           </div>
           <Link href={next.href} className="relative inline-flex items-center rounded-xl bg-white px-6 py-3 font-semibold text-action-strong hover:bg-action-soft">
             {next.cta}
