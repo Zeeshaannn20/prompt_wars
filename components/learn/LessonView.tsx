@@ -41,7 +41,7 @@ export function LessonView() {
       <div className="mb-6">
         <div className="mb-3 flex items-center justify-between text-sm">
           <span className="font-semibold">Lesson</span>
-          <span className="text-muted">{pct}% complete</span>
+          <span className="text-muted">{index + 1} of {SLIDES.length} steps</span>
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-subtle" aria-hidden="true">
           <div className="h-full rounded-full bg-action motion-safe:transition-[width] motion-safe:duration-300" style={{ width: `${pct}%` }} />

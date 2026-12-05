@@ -53,14 +53,22 @@ export function QuestionCard({ question: q, isRepeat, repeatReason, tries, elaps
       }}
       aria-labelledby="q-text"
     >
+      <div className="-mx-5 -mt-5 mb-5 h-1.5 overflow-hidden rounded-t-[14px] bg-subtle sm:-mx-7 sm:-mt-7" aria-hidden="true">
+        <div className="h-full bg-action" style={{ width: `${(q.order / 50) * 100}%` }} />
+      </div>
       <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
-        <span className="rounded-md bg-action-soft px-2.5 py-0.5 font-semibold text-action-strong">
-          Level {q.level}
-        </span>
-        <span className="font-bold text-muted">{q.levelName}</span>
+        <span className="rounded-full bg-action-soft px-2.5 py-0.5 font-semibold text-action-strong">Level {q.level}</span>
+        <span className="font-semibold text-muted">{q.levelName}</span>
         <span className="text-muted">· Question {q.order} of 50</span>
-        {isRepeat && <span className="rounded-md bg-mid-soft px-2 py-0.5 font-bold text-mid">Repeat</span>}
-        <span className="ml-auto font-mono tabular-nums text-muted" aria-label={`Time on this question: ${secs} seconds`}>
+        {isRepeat && <span className="rounded-full bg-mid-ring px-2.5 py-0.5 font-bold text-ink">Repeat</span>}
+        <span
+          className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-paper px-2.5 py-0.5 font-mono tabular-nums text-muted"
+          aria-label={`Time on this question: ${secs} seconds`}
+        >
+          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden="true">
+            <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            <path d="M8 5v3l2 1.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          </svg>
           {String(Math.floor(secs / 60)).padStart(2, "0")}:{String(secs % 60).padStart(2, "0")}
         </span>
       </div>
@@ -202,22 +210,20 @@ function FieldInput({
           {options.map((o) => (
             <label
               key={o.id}
-              className={`flex cursor-pointer items-start gap-3 rounded-lg border-2 px-4 py-3 ${
-                value === o.id ? "border-action bg-action/5" : invalid ? "border-warn/60" : "border-rule"
+              className={`group flex cursor-pointer items-center gap-3 rounded-xl border-2 px-3.5 py-3 transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-action ${
+                value === o.id ? "border-action bg-action-soft" : invalid ? "border-warn-fill/50 hover:border-warn-fill" : "border-rule hover:border-action/40 hover:bg-paper"
               }`}
             >
-              <input
-                type="radio"
-                name={id}
-                value={o.id}
-                checked={value === o.id}
-                onChange={() => onChange(o.id)}
-                className="mt-1 h-4 w-4 accent-action"
-              />
-              <span>
-                {q.type === "mcq" && <span className="mr-2 font-mono font-bold text-muted">{o.id}</span>}
-                {o.text}
+              <input type="radio" name={id} value={o.id} checked={value === o.id} onChange={() => onChange(o.id)} className="sr-only" />
+              <span
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold transition-colors ${
+                  value === o.id ? "bg-action text-white" : "bg-subtle text-ink group-hover:bg-action-soft"
+                }`}
+                aria-hidden="true"
+              >
+                {q.type === "mcq" ? o.id : value === o.id ? "✓" : ""}
               </span>
+              <span className="font-medium">{o.text}</span>
             </label>
           ))}
         </div>

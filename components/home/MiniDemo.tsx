@@ -17,7 +17,7 @@ export function MiniDemo() {
 
   const beat = beats[i];
   return (
-    <figure className="card m-0 p-5 shadow-[0_24px_48px_-28px_rgb(12_18_34/0.35)] sm:p-6">
+    <figure className="card card-raised m-0 p-5 sm:p-6">
       <div className="mb-4 flex items-center justify-between text-sm">
         <span className="font-semibold">
           Searching for <span className="rounded-md bg-ink px-1.5 py-0.5 text-white">{trace.target}</span>

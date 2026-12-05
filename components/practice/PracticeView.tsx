@@ -107,9 +107,9 @@ function Intro({ a, onStart }: { a: Analytics; onStart: () => void }) {
 }
 
 const OUTCOME_TEXT = {
-  correct: { title: "Correct", tone: "border-found bg-found-soft text-found" },
+  correct: { title: "Correct", tone: "border-found-fill bg-found-soft text-found" },
   "correct-after-retry": { title: "Correct on your second try", tone: "border-mid-ring bg-mid-soft text-mid" },
-  wrong: { title: "Not this time", tone: "border-warn bg-warn-soft text-warn" },
+  wrong: { title: "Not this time", tone: "border-warn-fill bg-warn-soft text-warn" },
 } as const;
 
 const REASON_TEXT = {

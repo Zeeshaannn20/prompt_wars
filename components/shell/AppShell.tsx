@@ -68,27 +68,44 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Logo />
         </div>
         <nav aria-label="Main" className="mt-8 flex-1">
-          <ul className="m-0 grid list-none gap-1 p-0">
-            {NAV.map((n) => {
-              const active = isActive(path, n.href);
-              return (
-                <li key={n.href}>
-                  <Link
-                    href={n.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition-colors ${
-                      active ? "bg-action-soft text-action-strong" : "text-muted hover:bg-subtle hover:text-ink"
-                    }`}
-                  >
-                    <Icon name={n.icon} />
-                    {n.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          {[
+            { title: "Study", items: NAV.slice(0, 4) },
+            { title: "Test yourself", items: NAV.slice(4) },
+          ].map((group) => (
+            <div key={group.title} className="mb-6">
+              <p className="m-0 mb-1.5 px-3 text-xs font-semibold text-muted">{group.title}</p>
+              <ul className="m-0 grid list-none gap-0.5 p-0">
+                {group.items.map((n) => {
+                  const active = isActive(path, n.href);
+                  return (
+                    <li key={n.href}>
+                      <Link
+                        href={n.href}
+                        aria-current={active ? "page" : undefined}
+                        className={`relative flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition-colors ${
+                          active ? "bg-action-soft text-action-strong" : "text-muted hover:bg-subtle hover:text-ink"
+                        }`}
+                      >
+                        {active && <span className="absolute inset-y-2 left-0 w-1 rounded-full bg-action" aria-hidden="true" />}
+                        <Icon name={n.icon} />
+                        {n.label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
         </nav>
-        <p className="m-0 border-t border-rule px-3 pt-4 text-sm text-muted">Your progress is saved in this browser.</p>
+        {!isActive(path, "/challenge") && (
+        <div className="rounded-xl bg-night p-4 text-white">
+          <p className="m-0 font-semibold">Ready to test yourself?</p>
+          <p className="mt-1 mb-3 text-sm text-night-muted">Explain one full search to the AI tutor. 3 attempts, 2 hints.</p>
+          <Link href="/challenge" className="inline-flex rounded-lg bg-mid-ring px-3 py-1.5 text-sm font-semibold text-ink hover:brightness-95">
+            Take the challenge
+          </Link>
+        </div>
+        )}
       </aside>
 
       {/* mobile top bar */}
@@ -99,7 +116,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </Link>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-10 lg:pb-12">{children}</main>
+      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-5xl px-4 pt-6 pb-28 outline-none sm:px-6 lg:px-10 lg:pt-10 lg:pb-12">
+        {children}
+      </main>
 
       {/* mobile tab bar */}
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 border-t border-rule bg-surface lg:hidden">

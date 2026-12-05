@@ -16,7 +16,6 @@ export function DashboardView() {
   const lessonPct = lesson.done ? 100 : lesson.slide === 0 ? 0 : Math.round((lessonSteps / SLIDES.length) * 100);
   const upNext = practice.current ? { qid: practice.current.qid, isRepeat: practice.current.isRepeat } : peekNext(practice);
   const nextQ = upNext ? QUESTION_BY_ID.get(upNext.qid)! : null;
-  const firstTry = a.answered ? Math.round((a.firstTryCorrect / a.answered) * 100) : null;
   const isNew = a.answered === 0 && lesson.slide === 0;
 
   const next = !lesson.done
@@ -25,7 +24,7 @@ export function DashboardView() {
         body:
           lesson.slide === 0
             ? `${SLIDES.length} short steps that show Binary Search working. About five minutes.`
-            : `You're ${lessonPct}% through. Pick up where you stopped.`,
+            : `You're ${lessonSteps} of ${SLIDES.length} steps in. Pick up where you stopped.`,
         href: "/learn",
         cta: lesson.slide === 0 ? "Start lesson" : "Continue lesson",
         pct: lessonPct,
@@ -57,22 +56,24 @@ export function DashboardView() {
         </div>
       </header>
 
-      {/* next step */}
-      <section aria-labelledby="next-title" className="card overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-5 p-6">
+      {/* next step: the one strong colour block on the page */}
+      <section aria-labelledby="next-title" className="relative overflow-hidden rounded-2xl bg-action text-white">
+        <div className="absolute -top-10 -right-10 h-40 w-40 rounded-full bg-white/10" aria-hidden="true" />
+        <div className="absolute right-24 -bottom-12 h-28 w-28 rounded-full bg-mid-ring/90" aria-hidden="true" />
+        <div className="relative flex flex-wrap items-center justify-between gap-5 p-6 sm:p-8">
           <div className="min-w-[15rem] flex-1">
-            <p className="m-0 text-sm font-semibold text-action">Next step</p>
-            <h2 id="next-title" className="mt-1 mb-1 text-2xl font-bold">
+            <p className="m-0 text-sm font-semibold text-white/80">Next step</p>
+            <h2 id="next-title" className="mt-1 mb-1 text-2xl font-extrabold tracking-tight sm:text-[1.75rem]">
               {next.title}
             </h2>
-            <p className="m-0 text-muted">{next.body}</p>
+            <p className="m-0 max-w-[50ch] text-white/85">{next.body}</p>
           </div>
-          <Link href={next.href} className="btn-primary px-6 py-3">
+          <Link href={next.href} className="relative inline-flex items-center rounded-xl bg-white px-6 py-3 font-semibold text-action-strong hover:bg-action-soft">
             {next.cta}
           </Link>
         </div>
-        <div className="h-1.5 bg-subtle" aria-hidden="true">
-          <div className="h-full bg-action" style={{ width: `${next.pct}%` }} />
+        <div className="relative h-1.5 bg-white/20" aria-hidden="true">
+          <div className="h-full bg-mid-ring" style={{ width: `${next.pct}%` }} />
         </div>
       </section>
 
@@ -85,7 +86,7 @@ export function DashboardView() {
           <JourneyStep
             n={1}
             title="Learn"
-            status={lesson.done ? "Done" : lesson.slide > 0 ? `${lessonPct}% done` : "Not started"}
+            status={lesson.done ? "Done" : lesson.slide > 0 ? `${lessonSteps} of ${SLIDES.length} steps` : "Not started"}
             done={lesson.done}
             href="/learn"
             link={lesson.done ? "Rewatch" : "Open lesson"}
@@ -113,10 +114,10 @@ export function DashboardView() {
           </Link>
         </div>
         <dl className="m-0 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Stat label="Mastered" value={`${a.mastered}/${a.total}`} />
-          <Stat label="Questions done" value={String(a.answered)} />
-          <Stat label="Right first time" value={firstTry === null ? "–" : `${firstTry}%`} />
-          <Stat label="Average time" value={formatMs(a.avgMs)} />
+          <Stat label="Mastered" value={`${a.mastered} of ${a.total}`} tone="bg-found-fill" />
+          <Stat label="Questions done" value={String(a.answered)} tone="bg-action" />
+          <Stat label="Right first time" value={a.answered ? `${a.firstTryCorrect} of ${a.answered}` : "–"} tone="bg-mid-ring" />
+          <Stat label="Average time" value={formatMs(a.avgMs)} tone="bg-ink" />
         </dl>
       </section>
 
@@ -215,11 +216,14 @@ function JourneyStep({ n, title, status, done, href, link }: { n: number; title:
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value, tone }: { label: string; value: string; tone: string }) {
   return (
     <div className="card p-4">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="m-0 mt-1 text-2xl font-bold">{value}</dd>
+      <dt className="flex items-center gap-2 text-sm text-muted">
+        <span className={`h-2.5 w-2.5 rounded-full ${tone}`} aria-hidden="true" />
+        {label}
+      </dt>
+      <dd className="m-0 mt-1.5 text-2xl font-extrabold tracking-tight">{value}</dd>
     </div>
   );
 }

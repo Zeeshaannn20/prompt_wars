@@ -14,7 +14,6 @@ export function ProgressView() {
   const state = usePractice();
   const a = analytics(state);
   const [confirmReset, setConfirmReset] = useState(false);
-  const firstTryPct = a.answered ? Math.round((a.firstTryCorrect / a.answered) * 100) : null;
 
   return (
     <div className="grid gap-6">
@@ -44,7 +43,7 @@ export function ProgressView() {
         <Kpi label="Wrong answers" value={a.wrongAnswers} color="var(--color-warn)" />
         <Kpi label="Repeated" value={a.repeats} color="var(--color-high)" />
         <Kpi label="Average time" value={formatMs(a.avgMs)} note="per question" color="var(--color-ink)" />
-        <Kpi label="Right first time" value={firstTryPct === null ? "–" : `${firstTryPct}%`} color="var(--color-found)" />
+        <Kpi label="Right first time" value={a.answered ? `${a.firstTryCorrect} of ${a.answered}` : "–"} color="var(--color-found)" />
         <Kpi label="Hints used" value={a.hintsUsed} color="var(--color-action)" />
       </dl>
 
@@ -219,7 +218,10 @@ function MasteryRing({ value, total }: { value: number; total: number }) {
         />
       </svg>
       <span className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-mono text-3xl font-bold text-ink">{Math.round((value / total) * 100)}%</span>
+        <span className="text-3xl font-extrabold text-ink">
+          {value}
+          <span className="text-base font-semibold text-muted">/{total}</span>
+        </span>
         <span className="text-xs text-muted">mastered</span>
       </span>
     </div>
