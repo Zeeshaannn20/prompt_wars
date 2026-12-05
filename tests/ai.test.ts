@@ -181,3 +181,33 @@ describe("POST /api/tutor", () => {
     expect(last).toBe(429);
   });
 });
+
+describe("backup keys and time budget", () => {
+  it("builds main key, then each backup key, then Groq, without exposing keys", async () => {
+    const { providersFromEnv } = await import("@/lib/ai");
+    const list = providersFromEnv({ GEMINI_API_KEY: "main-secret", GEMINI_BACKUP_KEYS: "b1-secret, b2-secret,,main-secret", GROQ_API_KEY: "g" } as unknown as NodeJS.ProcessEnv);
+    expect(list.map((p) => p.name)).toEqual([
+      "gemini-flash-lite-latest",
+      "gemini-flash-latest",
+      "gemini-flash-lite-latest (backup 1)",
+      "gemini-flash-latest (backup 1)",
+      "gemini-flash-lite-latest (backup 2)",
+      "gemini-flash-latest (backup 2)",
+      "groq/llama-3.3-70b-versatile",
+    ]);
+    expect(list.map((p) => p.name).join(" ")).not.toContain("secret");
+  });
+
+  it("uses a backup provider when the main one hits its quota", async () => {
+    const main = fake("main", [new Error("HTTP 429")]);
+    const backup = fake("backup", ['{"message":"from backup"}']);
+    expect((await generateJSON([main.p, backup.p], "x", WRITE_SCHEMA, WriteSchema))?.provider).toBe("backup");
+  });
+
+  it("stops trying more providers once the time budget is spent", async () => {
+    const slow: Provider = { name: "slow", complete: () => new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 30)) };
+    const never = fake("never", ['{"message":"too late"}']);
+    expect(await generateJSON([slow, never.p], "x", WRITE_SCHEMA, WriteSchema, () => {}, 10)).toBeNull();
+    expect(never.calls).toHaveLength(0);
+  });
+});

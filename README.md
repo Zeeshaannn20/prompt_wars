@@ -26,9 +26,9 @@ There are no accounts. Lesson and practice progress are stored only in the brows
 
 - **Next.js 16 (App Router) + React 19 + TypeScript**: one repo for the UI and the server route.
 - **Tailwind CSS 4**: styling, with a 4-colour palette checked for colour-blind safety.
-- **Gemini API (free tier)**: `gemini-flash-lite-latest`, then `gemini-flash-latest`; **Groq** (free tier) is an optional third provider.
+- **Gemini API (free tier)**: `gemini-flash-lite-latest`, then `gemini-flash-latest`, with optional backup keys; **Groq** (free tier) is an optional extra provider.
 - **Zod**: validates every AI response before it is used.
-- **Vitest**: 70 automated tests.
+- **Vitest**: 73 automated tests.
 - **Vercel Hobby**: free hosting with serverless functions.
 
 No paid services, external datasets or extra learning material are used.
@@ -47,13 +47,14 @@ npm test                     # run the test suite
 | Variable | Required | What it is |
 |---|---|---|
 | `GEMINI_API_KEY` | Yes (for AI) | Free key from [Google AI Studio](https://aistudio.google.com/apikey). Without it, the tutor runs in labelled offline mode. |
+| `GEMINI_BACKUP_KEYS` | No | Extra Gemini keys, comma-separated, tried in order if the main key fails (for example on quota limits). Keys from different Google Cloud projects add separate free-tier quota. |
 | `GROQ_API_KEY` | No | Free key from [Groq](https://console.groq.com/keys), used if both Gemini models fail. |
 | `STATE_SECRET` | Yes in production | Any long random string (`openssl rand -hex 32`). Signs the run state; must be the same on every server instance. |
 | `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | No | Override the default models. |
 
 All variables are read only in server code (`app/api/tutor/route.ts` → `lib/ai.ts`). They never reach the browser, a response or the repository (`.env*` is git-ignored).
 
-**Deploy to Vercel:** import the repository, add the three variables above under Project → Settings → Environment Variables, and deploy.
+**Deploy to Vercel:** import the repository, add the variables above under Project → Settings → Environment Variables, and deploy.
 
 ## AI integration
 
@@ -81,7 +82,7 @@ flowchart TD
   L -- clean --> O["Reply + new signed state"]
 ```
 
-- **Provider chain** (`lib/ai.ts`): Gemini Flash-Lite → Gemini Flash → Groq → labelled rule-based fallback. Each call has a 6-second timeout. A provider error, quota limit, timeout, invalid JSON or schema mismatch moves to the next provider. The UI shows an "Offline mode" label whenever the fallback wrote a reply (§7).
+- **Provider chain** (`lib/ai.ts`): Gemini Flash-Lite → Gemini Flash on the main key, then the same on each backup key (`GEMINI_BACKUP_KEYS`), then Groq, then the labelled rule-based fallback. Each call has a 6-second timeout, and one generation stops trying new providers after 9 seconds. A provider error, quota limit, timeout, invalid JSON or schema mismatch moves to the next provider. The UI shows an "Offline mode" label whenever the fallback wrote a reply (§7).
 - **Structured output:** both AI tasks use a JSON response schema and are validated with Zod before use.
 - **Grounding:** the system prompt contains the concept card verbatim as the only source of truth, including the reference answer marked confidential.
 - **Leak check** (`leaksAnswer` in `lib/prompts.ts`): hints, clarifying questions and redirects may contain only numbers the learner already wrote, plus the target. Spelled-out numbers ("twenty three") are converted and checked too.
@@ -150,12 +151,12 @@ All prompts are in [`lib/prompts.ts`](lib/prompts.ts).
 npm test
 ```
 
-70 tests across 5 files:
+73 tests across 5 files:
 
 | File | Tests | Covers |
 |---|---|---|
 | `tests/flow.test.ts` | 17 | The judge scenarios, clarification cap, answer leaks, signed state |
-| `tests/ai.test.ts` | 27 | Provider fallback, invalid JSON, leak check, injection, extraction, API route limits |
+| `tests/ai.test.ts` | 30 | Provider fallback, backup keys, time budget, invalid JSON, leak check, injection, extraction, API route limits |
 | `tests/questions.test.ts` | 15 | Question bank traces checked against the real algorithm |
 | `tests/practice.test.ts` | 6 | Adaptive repeat scheduling and analytics |
 | `tests/animation.test.ts` | 5 | Lesson animation correctness; the lesson never shows the practice answer |

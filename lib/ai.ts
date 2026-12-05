@@ -69,17 +69,33 @@ export function groqProvider(apiKey: string, fetchImpl: typeof fetch = fetch): P
   };
 }
 
-/** Providers available from the environment, in fallback order. */
+/**
+ * Providers available from the environment, in fallback order:
+ * the main Gemini key (Flash-Lite, then Flash), then each backup key in
+ * GEMINI_BACKUP_KEYS the same way, then Groq. Provider names never contain keys.
+ */
 export function providersFromEnv(env: NodeJS.ProcessEnv = process.env): Provider[] {
+  const primary = env.GEMINI_MODEL || "gemini-flash-lite-latest";
+  const secondary = env.GEMINI_FALLBACK_MODEL || "gemini-flash-latest";
+  const keys = [env.GEMINI_API_KEY, ...(env.GEMINI_BACKUP_KEYS ?? "").split(",")]
+    .map((k) => k?.trim())
+    .filter((k): k is string => Boolean(k));
+  const unique = [...new Set(keys)];
+
   const list: Provider[] = [];
-  if (env.GEMINI_API_KEY) {
-    // Flash-Lite first: fast and reliable on the free tier; full Flash as backup.
-    list.push(geminiProvider(env.GEMINI_MODEL || "gemini-flash-lite-latest", env.GEMINI_API_KEY));
-    list.push(geminiProvider(env.GEMINI_FALLBACK_MODEL || "gemini-flash-latest", env.GEMINI_API_KEY));
-  }
+  unique.forEach((key, i) => {
+    const tag = i === 0 ? "" : ` (backup ${i})`;
+    for (const model of [primary, secondary]) {
+      const p = geminiProvider(model, key);
+      list.push({ ...p, name: `${model}${tag}` });
+    }
+  });
   if (env.GROQ_API_KEY) list.push(groqProvider(env.GROQ_API_KEY));
   return list;
 }
+
+/** Stop trying further providers once a single generation has taken this long. */
+export const BUDGET_MS = 9000;
 
 export interface Generated<T> {
   data: T;
@@ -96,8 +112,14 @@ export async function generateJSON<T>(
   responseSchema: object,
   validate: z.ZodType<T>,
   log: (msg: string) => void = () => {},
+  budgetMs: number = BUDGET_MS,
 ): Promise<Generated<T> | null> {
+  const started = Date.now();
   for (const p of providers) {
+    if (Date.now() - started > budgetMs) {
+      log(`time budget of ${budgetMs}ms used up; falling back`);
+      break;
+    }
     try {
       const raw = await p.complete(SYSTEM_PROMPT, user, responseSchema);
       const parsed = validate.safeParse(JSON.parse(raw));

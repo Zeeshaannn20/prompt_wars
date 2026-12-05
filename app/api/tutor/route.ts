@@ -5,7 +5,7 @@
 import { providersFromEnv } from "@/lib/ai";
 import { createTutorHandler } from "@/lib/tutorHandler";
 
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 const handle = createTutorHandler({
   providers: providersFromEnv(),
