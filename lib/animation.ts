@@ -1,8 +1,9 @@
 /**
- * Turns a Binary Search trace into a timeline of "beats" for the animated player.
+ * Turns a Binary Search trace into a timeline of "beats" for the animated lesson.
  * Each beat is one thing the learner should notice: the range, the middle,
  * the comparison, the half that gets thrown away. Derived from the trace, so the
- * animation can never disagree with the algorithm.
+ * animation can never disagree with the algorithm. Captions are written as a
+ * guide talking the learner through it.
  */
 import type { Trace } from "./concept";
 
@@ -24,6 +25,8 @@ export interface Beat {
   comparisons: number;
   candidates: number;
   caption: string;
+  /** The maths behind this beat, shown small under the caption. */
+  detail?: string;
 }
 
 const BRANCH_OF = { found: "equal", "go-right": "smaller", "go-left": "greater" } as const;
@@ -38,13 +41,13 @@ export function buildBeats(trace: Trace): Beat[] {
       range: null,
       comparisons: 0,
       candidates: n,
-      caption: `Find ${t} in a sorted array of ${n} elements.`,
+      caption: `Here are ${n} numbers, sorted from smallest to largest. We're looking for ${t}. Checking them one by one would be slow, so let's be clever.`,
     },
   ];
 
   trace.steps.forEach((s, i) => {
     const count = s.high - s.low + 1;
-    const done = i; // comparisons finished before this iteration
+    const done = i;
     beats.push({
       stage: "range",
       iteration: s.iteration,
@@ -55,8 +58,9 @@ export function buildBeats(trace: Trace): Beat[] {
       candidates: count,
       caption:
         s.iteration === 1
-          ? `Set low to the first index (${s.low}) and high to the last index (${s.high}).`
-          : `Iteration ${s.iteration}: search from index ${s.low} to ${s.high}.`,
+          ? `We start with the whole array. low marks the first box and high marks the last one.`
+          : `Now ${t} can only be between box ${s.low} and box ${s.high}. That's just ${count} box${count === 1 ? "" : "es"} left.`,
+      detail: s.iteration === 1 ? `low = ${s.low}, high = ${s.high}` : `low = ${s.low}, high = ${s.high}`,
     });
     beats.push({
       stage: "mid",
@@ -67,7 +71,8 @@ export function buildBeats(trace: Trace): Beat[] {
       range: [s.low, s.high],
       comparisons: done,
       candidates: count,
-      caption: `mid = floor((${s.low} + ${s.high}) / 2) = ${s.mid}.`,
+      caption: `Jump straight to the middle of the range: box ${s.mid}.`,
+      detail: `mid = floor((${s.low} + ${s.high}) / 2) = ${s.mid}`,
     });
     const branch = BRANCH_OF[s.decision];
     beats.push({
@@ -81,7 +86,11 @@ export function buildBeats(trace: Trace): Beat[] {
       value: s.value,
       comparisons: done + 1,
       candidates: count,
-      caption: `Compare the middle element with the target: ${s.value} ${SYMBOL[branch]} ${t}.`,
+      caption:
+        branch === "equal"
+          ? `The middle box holds ${s.value}. That's exactly ${t}!`
+          : `The middle box holds ${s.value}. Is that smaller or bigger than ${t}?`,
+      detail: `${s.value} ${SYMBOL[branch]} ${t}`,
     });
 
     if (s.decision === "found") {
@@ -96,7 +105,8 @@ export function buildBeats(trace: Trace): Beat[] {
         branch,
         comparisons: done + 1,
         candidates: 1,
-        caption: `Found ${t} at index ${s.mid} after ${done + 1} comparison${done ? "s" : ""}.`,
+        caption: `Found it! ${t} is in box ${s.mid}. We only looked at ${done + 1} box${done ? "es" : ""} out of ${n}.`,
+        detail: `return ${s.mid}`,
       });
       return;
     }
@@ -114,8 +124,9 @@ export function buildBeats(trace: Trace): Beat[] {
       comparisons: done + 1,
       candidates: Math.max(0, high - low + 1),
       caption: right
-        ? `${s.value} is smaller than ${t}, so ${t} can only be to the right. low = mid + 1 = ${low}.`
-        : `${s.value} is larger than ${t}, so ${t} can only be to the left. high = mid - 1 = ${high}.`,
+        ? `${s.value} is too small, so ${t} must be further right. Everything on the left, and box ${s.mid} itself, drops away.`
+        : `${s.value} is too big, so ${t} must be further left. Everything on the right, and box ${s.mid} itself, drops away.`,
+      detail: right ? `low = mid + 1 = ${low}` : `high = mid - 1 = ${high}`,
     });
   });
 
@@ -127,7 +138,8 @@ export function buildBeats(trace: Trace): Beat[] {
       range: [trace.endLow, trace.endHigh],
       comparisons: trace.inspected,
       candidates: 0,
-      caption: `low (${trace.endLow}) is now greater than high (${trace.endHigh}). Nothing is left to search, so ${t} is not in the array.`,
+      caption: `low has walked past high, so there's nowhere left to look. ${t} isn't in this array.`,
+      detail: `low (${trace.endLow}) > high (${trace.endHigh}), so return -1`,
     });
   }
 

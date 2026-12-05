@@ -25,22 +25,24 @@ export type Slide =
 
 export type SectionId = "find" | "absent" | "outcomes" | "trace" | "rules" | "done";
 
-export const SECTIONS: { id: SectionId; title: string; intro?: string }[] = [
+export const SECTIONS: { id: SectionId; short: string; title: string; intro?: string }[] = [
   {
     id: "find",
+    short: `Find ${FOUND_DEMO.target}`,
     title: `Watch Binary Search find ${FOUND_DEMO.target}`,
     intro:
       "Binary Search finds a value in a sorted array. Instead of checking every element one by one, it keeps cutting the search range in half. Press Next to take one step.",
   },
   {
     id: "absent",
+    short: "Not there",
     title: `What if the number isn't there?`,
     intro: `Now search for ${ABSENT_DEMO.target}, which is not in the array. Watch how the search knows when to stop.`,
   },
-  { id: "outcomes", title: "Every comparison has three possible outcomes" },
-  { id: "trace", title: "Write the search down as a trace" },
-  { id: "rules", title: "Rules that keep the search correct" },
-  { id: "done", title: "You're ready to practise" },
+  { id: "outcomes", short: "3 outcomes", title: "Every comparison has three possible outcomes" },
+  { id: "trace", short: "Trace", title: "Write the search down as a trace" },
+  { id: "rules", short: "Rules", title: "Rules that keep the search correct" },
+  { id: "done", short: "Ready", title: "You're ready to practise" },
 ];
 
 export const RULES = IMPORTANT_POINTS;

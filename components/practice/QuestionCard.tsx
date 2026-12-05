@@ -5,6 +5,13 @@ import { ArrayStrip } from "../ArrayStrip";
 import { fieldsFor, gradeAnswer, type Field, type Question } from "@/lib/questions";
 import type { ReviewReason } from "@/lib/practice";
 
+const LEVEL_TINT: Record<number, string> = {
+  1: "var(--color-low-vivid)",
+  2: "var(--color-mid-ring)",
+  3: "var(--color-high-vivid)",
+  4: "#a78bfa",
+};
+
 const REPEAT_NOTE: Record<ReviewReason, string> = {
   wrong: "You missed this one earlier. Try it again.",
   retry: "You needed a second try last time. Let's see it first time.",
@@ -46,7 +53,7 @@ export function QuestionCard({ question: q, isRepeat, repeatReason, tries, elaps
 
   return (
     <form
-      className="rounded-xl border border-rule bg-surface p-5 sm:p-7"
+      className="rounded-2xl border border-rule bg-surface p-5 sm:p-7"
       onSubmit={(e) => {
         e.preventDefault();
         submit();
@@ -54,7 +61,9 @@ export function QuestionCard({ question: q, isRepeat, repeatReason, tries, elaps
       aria-labelledby="q-text"
     >
       <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
-        <span className="rounded-md bg-ink px-2 py-0.5 font-bold text-white">Level {q.level}</span>
+        <span className="rounded-lg px-2.5 py-0.5 font-bold text-night" style={{ background: LEVEL_TINT[q.level] }}>
+          Level {q.level}
+        </span>
         <span className="font-bold text-muted">{q.levelName}</span>
         <span className="text-muted">· Question {q.order} of 50</span>
         {isRepeat && <span className="rounded-md bg-mid-soft px-2 py-0.5 font-bold text-mid">Repeat</span>}
@@ -116,7 +125,7 @@ export function QuestionCard({ question: q, isRepeat, repeatReason, tries, elaps
         <button
           type="submit"
           disabled={!complete}
-          className="rounded-md bg-action px-6 py-2.5 font-bold text-white hover:bg-action-strong disabled:opacity-40"
+          className="rounded-xl bg-action shadow-[0_10px_24px_-10px_rgb(90_62_224/0.9)] transition hover:-translate-y-px px-6 py-2.5 font-bold text-white hover:bg-action-strong disabled:opacity-40"
         >
           {tries > 0 ? "Check again" : "Check answer"}
         </button>

@@ -12,7 +12,7 @@ export type ChatMessage =
 
 export function ProblemCard() {
   return (
-    <section aria-labelledby="problem-title" className="rounded-xl border border-rule bg-surface p-5">
+    <section aria-labelledby="problem-title" className="rounded-2xl border border-rule bg-surface p-5">
       <h2 id="problem-title" className="m-0 text-xl font-bold">
         Practice problem
       </h2>
@@ -35,7 +35,7 @@ export function ProblemCard() {
 
 export function RunStatus({ status, offline }: { status: PublicStatus; offline: boolean }) {
   return (
-    <section aria-label="Run status" className="rounded-xl border border-rule bg-surface p-5">
+    <section aria-label="Run status" className="rounded-2xl border border-rule bg-surface p-5">
       <dl className="m-0 grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3">
         <dt className="text-muted">Attempts</dt>
         <dd className="m-0 flex items-center gap-2">
@@ -97,7 +97,7 @@ const ITEM_SHORT: Record<string, string> = {
 
 export function GlassBox({ notes }: { notes: DecisionNote[] }) {
   return (
-    <details className="rounded-xl border border-rule bg-surface p-5">
+    <details className="rounded-2xl border border-rule bg-surface p-5">
       <summary className="cursor-pointer font-bold">How the tutor decided</summary>
       {notes.length === 0 ? (
         <p className="mt-3 mb-0 text-muted">Each reply will show what the tutor saw and why it acted.</p>
@@ -203,7 +203,7 @@ export function Composer({
 
   return (
     <form
-      className="rounded-xl border border-rule bg-surface p-4"
+      className="rounded-2xl border border-rule bg-surface p-4"
       onSubmit={(e) => {
         e.preventDefault();
         submit();
@@ -264,7 +264,7 @@ export function Composer({
         <button
           type="submit"
           disabled={disabled}
-          className="rounded-md bg-action px-5 py-2 font-bold text-white hover:bg-action-strong disabled:opacity-40"
+          className="rounded-xl bg-action shadow-[0_10px_24px_-10px_rgb(90_62_224/0.9)] transition hover:-translate-y-px px-5 py-2 font-bold text-white hover:bg-action-strong disabled:opacity-40"
         >
           Send
         </button>
@@ -287,12 +287,12 @@ export function SummaryCard({ summary, revealSolution, onNewRun }: { summary: Su
   return (
     <section aria-labelledby="summary-title" className="grid gap-4">
       {revealSolution && (
-        <div className="rounded-xl border border-rule bg-surface p-5">
+        <div className="rounded-2xl border border-rule bg-surface p-5">
           <h2 className="m-0 mb-4 text-xl font-bold">Worked solution</h2>
           <TraceSteps trace={REFERENCE} />
         </div>
       )}
-      <div className="rounded-xl border-2 border-ink bg-surface p-5 sm:p-6">
+      <div className="rounded-2xl border-2 border-ink bg-surface p-5 sm:p-6">
         <h2 id="summary-title" ref={headingRef} tabIndex={-1} className="m-0 text-sm font-bold text-muted outline-none">
           Your understanding
         </h2>
@@ -305,7 +305,7 @@ export function SummaryCard({ summary, revealSolution, onNewRun }: { summary: Su
         <button
           type="button"
           onClick={onNewRun}
-          className="mt-6 rounded-md bg-action px-5 py-2.5 font-bold text-white hover:bg-action-strong"
+          className="mt-6 rounded-xl bg-action shadow-[0_10px_24px_-10px_rgb(90_62_224/0.9)] transition hover:-translate-y-px px-5 py-2.5 font-bold text-white hover:bg-action-strong"
         >
           Start a new run
         </button>

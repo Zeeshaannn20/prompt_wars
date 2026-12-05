@@ -18,39 +18,45 @@ export function ProgressView() {
 
   return (
     <div className="grid gap-6">
-      <section className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="m-0 font-bold text-muted">{rankFor(a)}</p>
-          <h1 className="m-0 mt-1 text-[2rem] font-bold leading-tight sm:text-[2.4rem]">
-            <span className="font-mono tabular-nums">{a.mastered}</span> of {a.total} questions mastered
-          </h1>
-          <p className="mt-2 mb-0 max-w-[62ch] text-muted">
-            A question counts as mastered when you get it right first time, without a hint, at your normal pace.
-          </p>
+      <section className="stage-night overflow-hidden rounded-3xl shadow-[0_24px_60px_-30px_rgb(21_17_58/0.85)]">
+        <div className="stage-dots flex flex-wrap items-center gap-6 p-6 sm:p-8">
+          <MasteryRing value={a.mastered} total={a.total} />
+          <div className="min-w-[16rem] flex-1">
+            <p className="m-0 inline-block rounded-full bg-white/10 px-3 py-1 text-sm font-bold text-mid-ring">{rankFor(a)}</p>
+            <h1 className="m-0 mt-2 text-[2rem] font-bold leading-tight text-night-ink sm:text-[2.4rem]">
+              {a.mastered} of {a.total} questions mastered
+            </h1>
+            <p className="mt-2 mb-0 max-w-[58ch] text-night-muted">
+              A question counts as mastered when you get it right first time, without a hint, at your normal pace.
+            </p>
+          </div>
+          <Link
+            href="/practice"
+            className="rounded-xl bg-action px-6 py-3 font-bold text-white shadow-[0_10px_24px_-10px_rgb(90_62_224/0.9)] transition hover:-translate-y-px hover:bg-action-strong"
+          >
+            {a.answered === 0 ? "Start practice" : a.finished ? "Review practice" : "Continue practice"}
+          </Link>
         </div>
-        <Link href="/practice" className="rounded-md bg-action px-6 py-3 font-bold text-white hover:bg-action-strong">
-          {a.answered === 0 ? "Start practice" : a.finished ? "Review practice" : "Continue practice"}
-        </Link>
       </section>
 
       <dl className="m-0 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        <Kpi label="Questions done" value={a.answered} note={`${a.uniqueSeen} different`} />
-        <Kpi label="Wrong answers" value={a.wrongAnswers} />
-        <Kpi label="Repeated" value={a.repeats} />
-        <Kpi label="Average time" value={formatMs(a.avgMs)} note="per question" />
-        <Kpi label="Right first time" value={firstTryPct === null ? "–" : `${firstTryPct}%`} />
-        <Kpi label="Hints used" value={a.hintsUsed} />
+        <Kpi label="Questions done" value={a.answered} note={`${a.uniqueSeen} different`} color="var(--color-low-vivid)" />
+        <Kpi label="Wrong answers" value={a.wrongAnswers} color="var(--color-high-vivid)" />
+        <Kpi label="Repeated" value={a.repeats} color="var(--color-mid-ring)" />
+        <Kpi label="Average time" value={formatMs(a.avgMs)} note="per question" color="#a78bfa" />
+        <Kpi label="Right first time" value={firstTryPct === null ? "–" : `${firstTryPct}%`} color="var(--color-found-vivid)" />
+        <Kpi label="Hints used" value={a.hintsUsed} color="var(--color-action)" />
       </dl>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="grid content-start gap-6">
-          <section className="rounded-xl border border-rule bg-surface p-5 sm:p-6">
+          <section className="rounded-2xl border border-rule bg-surface p-5 sm:p-6">
             <h2 className="m-0 text-xl font-bold">Time on each question</h2>
             <p className="mt-1 mb-4 text-muted">In the order you answered them. Hover or tab to a column for details.</p>
             <TimeChart attempts={state.attempts} avgMs={a.avgMs} />
           </section>
 
-          <section className="rounded-xl border border-rule bg-surface p-5 sm:p-6">
+          <section className="rounded-2xl border border-rule bg-surface p-5 sm:p-6">
             <h2 className="m-0 text-xl font-bold">Repeated questions</h2>
             {a.comparisons.length === 0 ? (
               <p className="mt-2 mb-0 text-muted">
@@ -103,7 +109,7 @@ export function ProgressView() {
             )}
           </section>
 
-          <section className="rounded-xl border border-rule bg-surface p-5 sm:p-6">
+          <section className="rounded-2xl border border-rule bg-surface p-5 sm:p-6">
             <h2 className="m-0 text-xl font-bold">Where you lose marks</h2>
             {a.weakTopics.length === 0 ? (
               <p className="mt-2 mb-0 text-muted">No wrong answers yet.</p>
@@ -137,7 +143,7 @@ export function ProgressView() {
             )}
           </section>
 
-          <section className="rounded-xl border border-rule bg-surface p-5 sm:p-6">
+          <section className="rounded-2xl border border-rule bg-surface p-5 sm:p-6">
             <h2 className="m-0 text-xl font-bold">Start over</h2>
             <p className="mt-1 mb-3 text-muted">Clears every answer, time and repeat saved in this browser.</p>
             {confirmReset ? (
@@ -174,12 +180,49 @@ export function ProgressView() {
   );
 }
 
-function Kpi({ label, value, note }: { label: string; value: string | number; note?: string }) {
+function Kpi({ label, value, note, color }: { label: string; value: string | number; note?: string; color: string }) {
   return (
-    <div className="rounded-xl border border-rule bg-surface p-4">
+    <div className="relative overflow-hidden rounded-2xl border border-rule bg-surface p-4">
+      <span className="absolute inset-x-0 top-0 h-1" style={{ background: color }} aria-hidden="true" />
       <dt className="text-sm text-muted">{label}</dt>
       <dd className="m-0 mt-1 font-mono text-[1.75rem] font-bold leading-none tabular-nums">{value}</dd>
       {note && <dd className="m-0 mt-1 text-xs text-muted">{note}</dd>}
+    </div>
+  );
+}
+
+/** Ring that fills as questions are mastered. */
+function MasteryRing({ value, total }: { value: number; total: number }) {
+  const r = 46;
+  const c = 2 * Math.PI * r;
+  const filled = (value / total) * c;
+  return (
+    <div className="relative h-32 w-32 shrink-0">
+      <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" role="img" aria-label={`${value} of ${total} mastered`}>
+        <defs>
+          <linearGradient id="ring-grad" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0%" stopColor="var(--color-low-vivid)" />
+            <stop offset="55%" stopColor="var(--color-high-vivid)" />
+            <stop offset="100%" stopColor="var(--color-mid-ring)" />
+          </linearGradient>
+        </defs>
+        <circle cx="60" cy="60" r={r} fill="none" stroke="rgb(255 255 255 / 0.12)" strokeWidth="12" />
+        <circle
+          cx="60"
+          cy="60"
+          r={r}
+          fill="none"
+          stroke="url(#ring-grad)"
+          strokeWidth="12"
+          strokeLinecap="round"
+          strokeDasharray={`${Math.max(filled, value ? 1 : 0)} ${c}`}
+          className="motion-safe:transition-[stroke-dasharray] motion-safe:duration-700"
+        />
+      </svg>
+      <span className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="font-mono text-3xl font-bold text-night-ink">{Math.round((value / total) * 100)}%</span>
+        <span className="text-xs text-night-muted">mastered</span>
+      </span>
     </div>
   );
 }

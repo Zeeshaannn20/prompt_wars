@@ -82,7 +82,7 @@ export function TutorApp() {
         </p>
       )}
       {!run ? (
-        <section className="mx-auto max-w-3xl rounded-xl border border-rule bg-surface p-6 sm:p-8">
+        <section className="mx-auto max-w-3xl rounded-2xl border border-rule bg-surface p-6 sm:p-8">
           <h1 className="m-0 text-[1.75rem] font-bold leading-tight sm:text-[2.1rem]">Tutor challenge: find {PRACTICE.target}</h1>
           <p className="mt-3 text-lg">
             Explain, in your own words, how Binary Search finds {PRACTICE.target} in [{PRACTICE.array.join(", ")}]. The tutor
@@ -102,7 +102,7 @@ export function TutorApp() {
             type="button"
             onClick={start}
             disabled={pending}
-            className="rounded-md bg-action px-6 py-3 text-lg font-bold text-white hover:bg-action-strong disabled:opacity-50"
+            className="rounded-xl bg-action shadow-[0_10px_24px_-10px_rgb(90_62_224/0.9)] transition hover:-translate-y-px px-6 py-3 text-lg font-bold text-white hover:bg-action-strong disabled:opacity-50"
           >
             Start the challenge
           </button>

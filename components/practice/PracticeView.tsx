@@ -80,7 +80,7 @@ function Intro({ a, onStart }: { a: Analytics; onStart: () => void }) {
   const fresh = a.answered === 0;
   const next = QUESTIONS.length;
   return (
-    <section className="rounded-xl border border-rule bg-surface p-6 sm:p-8">
+    <section className="rounded-2xl border border-rule bg-surface p-6 sm:p-8">
       <h1 className="m-0 text-[1.75rem] font-bold leading-tight sm:text-[2.1rem]">
         {fresh ? "50 questions, basic to advanced" : "Pick up where you left off"}
       </h1>
@@ -98,7 +98,7 @@ function Intro({ a, onStart }: { a: Analytics; onStart: () => void }) {
         type="button"
         onClick={onStart}
         autoFocus
-        className="rounded-md bg-action px-6 py-3 text-lg font-bold text-white hover:bg-action-strong"
+        className="rounded-xl bg-action shadow-[0_10px_24px_-10px_rgb(90_62_224/0.9)] transition hover:-translate-y-px px-6 py-3 text-lg font-bold text-white hover:bg-action-strong"
       >
         {fresh ? "Start question 1" : "Continue"}
       </button>
@@ -144,7 +144,7 @@ function ResultPanel({ result, after, onNext }: { result: LastResult; after: Ana
 
   return (
     <section aria-labelledby="result-title" className="grid gap-4">
-      <div className={`rounded-xl border-2 p-5 sm:p-6 ${o.tone}`}>
+      <div className={`rounded-2xl border-2 p-5 sm:p-6 ${o.tone}`}>
         <h1 id="result-title" ref={headingRef} tabIndex={-1} className="m-0 text-2xl font-bold outline-none">
           {o.title}
         </h1>
@@ -160,7 +160,7 @@ function ResultPanel({ result, after, onNext }: { result: LastResult; after: Ana
         )}
       </div>
 
-      <div className="rounded-xl border border-rule bg-surface p-5 sm:p-6">
+      <div className="rounded-2xl border border-rule bg-surface p-5 sm:p-6">
         <p className="m-0 font-bold">{q.question}</p>
         {attempt.outcome === "wrong" && (
           <p className="mt-3 mb-0">
@@ -175,7 +175,7 @@ function ResultPanel({ result, after, onNext }: { result: LastResult; after: Ana
         )}
       </div>
 
-      <section aria-label="Your stats after this question" className="rounded-xl border border-rule bg-surface p-5">
+      <section aria-label="Your stats after this question" className="rounded-2xl border border-rule bg-surface p-5">
         <h2 className="m-0 mb-3 text-base font-bold">After this question</h2>
         <dl className="m-0 grid grid-cols-2 gap-4 sm:grid-cols-4">
           <Stat label="Questions done" value={after.answered} delta={after.answered - result.before.answered} />
@@ -187,14 +187,14 @@ function ResultPanel({ result, after, onNext }: { result: LastResult; after: Ana
 
       <div className="flex flex-wrap items-center gap-3">
         {more ? (
-          <Link href="/progress" className="rounded-md bg-action px-6 py-3 font-bold text-white hover:bg-action-strong">
+          <Link href="/progress" className="rounded-xl bg-action shadow-[0_10px_24px_-10px_rgb(90_62_224/0.9)] transition hover:-translate-y-px px-6 py-3 font-bold text-white hover:bg-action-strong">
             See your results
           </Link>
         ) : (
           <button
             type="button"
             onClick={onNext}
-            className="rounded-md bg-action px-6 py-3 font-bold text-white hover:bg-action-strong"
+            className="rounded-xl bg-action shadow-[0_10px_24px_-10px_rgb(90_62_224/0.9)] transition hover:-translate-y-px px-6 py-3 font-bold text-white hover:bg-action-strong"
           >
             Next question
           </button>
@@ -221,56 +221,83 @@ function Stat({ label, value, delta }: { label: string; value: string | number; 
 
 function Finished({ a }: { a: Analytics }) {
   return (
-    <section className="rounded-xl border-2 border-found bg-surface p-6 sm:p-8">
+    <section className="rounded-2xl border-2 border-found bg-surface p-6 sm:p-8">
       <h1 className="m-0 text-[1.9rem] font-bold leading-tight">
         {a.mastered === a.total ? "You've mastered all 50 questions" : "You've finished the path"}
       </h1>
       <p className="mt-3 text-lg">
         {a.answered} questions answered, {a.repeats} of them repeats, at an average of {formatMs(a.avgMs)} each.
       </p>
-      <Link href="/progress" className="inline-block rounded-md bg-action px-6 py-3 font-bold text-white hover:bg-action-strong">
+      <Link href="/progress" className="inline-block rounded-xl bg-action shadow-[0_10px_24px_-10px_rgb(90_62_224/0.9)] transition hover:-translate-y-px px-6 py-3 font-bold text-white hover:bg-action-strong">
         See your results
       </Link>
     </section>
   );
 }
 
+export const LEVEL_COLOR: Record<number, string> = {
+  1: "var(--color-low-vivid)",
+  2: "var(--color-mid-ring)",
+  3: "var(--color-high-vivid)",
+  4: "#a78bfa",
+};
+
+function MiniStat({ label, value, color }: { label: string; value: string | number; color: string }) {
+  return (
+    <div className="rounded-xl bg-white/[0.07] px-3 py-2.5 ring-1 ring-white/10">
+      <dt className="flex items-center gap-1.5 text-xs text-night-muted">
+        <span className="h-2 w-2 rounded-full" style={{ background: color }} aria-hidden="true" />
+        {label}
+      </dt>
+      <dd className="m-0 mt-0.5 font-mono text-xl font-bold tabular-nums text-night-ink">{value}</dd>
+    </div>
+  );
+}
+
 export function StatsPanel({ a }: { a: Analytics }) {
   return (
     <aside aria-label="Your progress" className="grid content-start gap-4 lg:sticky lg:top-6 lg:self-start">
-      <section className="rounded-xl border border-rule bg-surface p-5">
-        <h2 className="m-0 text-base font-bold">Your progress</h2>
-        <p className="mt-2 mb-4 font-mono text-4xl font-bold leading-none tabular-nums">
-          {a.mastered}
-          <span className="text-lg font-normal text-muted">/{a.total} mastered</span>
-        </p>
-        <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-          <dt className="text-muted">Questions done</dt>
-          <dd className="m-0 text-right font-mono font-bold">{a.answered}</dd>
-          <dt className="text-muted">Wrong answers</dt>
-          <dd className="m-0 text-right font-mono font-bold">{a.wrongAnswers}</dd>
-          <dt className="text-muted">Repeated</dt>
-          <dd className="m-0 text-right font-mono font-bold">{a.repeats}</dd>
-          <dt className="text-muted">Average time</dt>
-          <dd className="m-0 text-right font-mono font-bold">{formatMs(a.avgMs)}</dd>
-        </dl>
+      <section className="stage-night overflow-hidden rounded-2xl shadow-[0_18px_40px_-24px_rgb(21_17_58/0.8)]">
+        <div className="stage-dots p-5">
+          <h2 className="m-0 text-base font-bold text-night-muted">Your progress</h2>
+          <p className="mt-2 mb-4 font-mono text-5xl font-bold leading-none tabular-nums text-night-ink">
+            {a.mastered}
+            <span className="ml-1 text-lg font-normal text-night-muted">/{a.total} mastered</span>
+          </p>
+          <dl className="m-0 grid grid-cols-2 gap-2">
+            <MiniStat label="Questions done" value={a.answered} color="var(--color-low-vivid)" />
+            <MiniStat label="Wrong answers" value={a.wrongAnswers} color="var(--color-high-vivid)" />
+            <MiniStat label="Repeated" value={a.repeats} color="var(--color-mid-ring)" />
+            <MiniStat label="Average time" value={formatMs(a.avgMs)} color="#a78bfa" />
+          </dl>
+        </div>
       </section>
 
-      <section className="rounded-xl border border-rule bg-surface p-5">
+      <section className="rounded-2xl border border-rule bg-surface p-5">
         <h2 className="m-0 mb-3 text-base font-bold">Levels</h2>
-        <ol className="m-0 grid list-none gap-3 p-0">
+        <ol className="m-0 grid list-none gap-3.5 p-0">
           {a.levels.map((l) => (
             <li key={l.level}>
-              <div className="mb-1 flex justify-between text-sm">
-                <span>
-                  <span className="font-bold">{l.level}</span> {l.name}
+              <div className="mb-1.5 flex justify-between text-sm">
+                <span className="flex items-center gap-2">
+                  <span
+                    className="flex h-5 w-5 items-center justify-center rounded-md font-mono text-xs font-bold text-night"
+                    style={{ background: LEVEL_COLOR[l.level] }}
+                    aria-hidden="true"
+                  >
+                    {l.level}
+                  </span>
+                  {l.name}
                 </span>
                 <span className="font-mono text-muted">
                   {l.mastered}/{l.total}
                 </span>
               </div>
-              <div className="h-2 overflow-hidden rounded-full bg-rule" aria-hidden="true">
-                <div className="h-full rounded-full bg-found" style={{ width: `${(l.mastered / l.total) * 100}%` }} />
+              <div className="h-2.5 overflow-hidden rounded-full bg-rule" aria-hidden="true">
+                <div
+                  className="h-full rounded-full motion-safe:transition-[width] motion-safe:duration-500"
+                  style={{ width: `${(l.mastered / l.total) * 100}%`, background: LEVEL_COLOR[l.level] }}
+                />
               </div>
             </li>
           ))}
@@ -278,7 +305,7 @@ export function StatsPanel({ a }: { a: Analytics }) {
       </section>
 
       {a.upcoming.length > 0 && (
-        <section className="rounded-xl border border-rule bg-surface p-5">
+        <section className="rounded-2xl border border-rule bg-surface p-5">
           <h2 className="m-0 mb-2 text-base font-bold">Coming back</h2>
           <ul className="m-0 grid list-none gap-1.5 p-0 text-sm">
             {a.upcoming.slice(0, 5).map((r, i) => (
