@@ -6,10 +6,10 @@ import { fieldsFor, gradeAnswer, type Field, type Question } from "@/lib/questio
 import type { ReviewReason } from "@/lib/practice";
 
 const LEVEL_TINT: Record<number, string> = {
-  1: "var(--color-low-vivid)",
-  2: "var(--color-mid-ring)",
-  3: "var(--color-high-vivid)",
-  4: "#a78bfa",
+  1: "var(--color-low)",
+  2: "var(--color-found)",
+  3: "var(--color-high)",
+  4: "var(--color-warn)",
 };
 
 const REPEAT_NOTE: Record<ReviewReason, string> = {
@@ -53,7 +53,7 @@ export function QuestionCard({ question: q, isRepeat, repeatReason, tries, elaps
 
   return (
     <form
-      className="rounded-2xl border border-rule bg-surface p-5 sm:p-7"
+      className="card p-5 sm:p-7"
       onSubmit={(e) => {
         e.preventDefault();
         submit();
@@ -61,7 +61,7 @@ export function QuestionCard({ question: q, isRepeat, repeatReason, tries, elaps
       aria-labelledby="q-text"
     >
       <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
-        <span className="rounded-lg px-2.5 py-0.5 font-bold text-night" style={{ background: LEVEL_TINT[q.level] }}>
+        <span className="rounded-md px-2.5 py-0.5 font-bold text-white" style={{ background: LEVEL_TINT[q.level] }}>
           Level {q.level}
         </span>
         <span className="font-bold text-muted">{q.levelName}</span>
@@ -118,14 +118,14 @@ export function QuestionCard({ question: q, isRepeat, repeatReason, tries, elaps
           type="button"
           onClick={() => setHintsShown((h) => Math.min(q.hints.length, h + 1))}
           disabled={hintsShown >= q.hints.length}
-          className="rounded-md border border-rule px-4 py-2.5 font-bold text-ink disabled:opacity-40"
+          className="btn-quiet px-4 py-2.5 disabled:opacity-40"
         >
           {hintsShown >= q.hints.length ? "No more hints" : `Show hint ${hintsShown + 1} of ${q.hints.length}`}
         </button>
         <button
           type="submit"
           disabled={!complete}
-          className="rounded-xl bg-action shadow-[0_10px_24px_-10px_rgb(90_62_224/0.9)] transition hover:-translate-y-px px-6 py-2.5 font-bold text-white hover:bg-action-strong disabled:opacity-40"
+          className="btn-primary px-6 py-2.5 disabled:opacity-40"
         >
           {tries > 0 ? "Check again" : "Check answer"}
         </button>

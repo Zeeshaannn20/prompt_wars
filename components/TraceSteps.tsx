@@ -6,7 +6,7 @@ export function TraceSteps({ trace }: { trace: Trace }) {
   return (
     <ol className="m-0 grid list-none gap-4 p-0">
       {trace.steps.map((s) => (
-        <li key={s.iteration} className="rounded-2xl border border-rule bg-surface p-4">
+        <li key={s.iteration} className="card p-4">
           <p className="m-0 mb-3 font-bold">
             Iteration {s.iteration}
             <span className="ml-2 font-mono text-sm font-normal text-muted">

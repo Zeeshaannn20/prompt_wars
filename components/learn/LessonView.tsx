@@ -7,9 +7,6 @@ import { TraceSteps } from "../TraceSteps";
 import { SearchStage } from "./SearchStage";
 import { ABSENT_DEMO, FOUND_DEMO, RULES, SECTION_START, SECTIONS, SLIDES, type Slide } from "@/lib/lesson";
 
-const PRIMARY =
-  "rounded-xl bg-action px-6 py-3 font-bold text-white shadow-[0_10px_24px_-10px_rgb(90_62_224/0.9)] transition hover:-translate-y-px hover:bg-action-strong";
-
 export function LessonView() {
   const [index, setIndex] = useState(0);
   const slide = SLIDES[index];
@@ -31,15 +28,16 @@ export function LessonView() {
 
   const showIntro = slide.kind === "beat" ? slide.beat === 0 : false;
   const starts = SECTIONS.map((s) => SECTION_START[s.id]);
+  const sectionNo = SECTIONS.findIndex((s) => s.id === section.id) + 1;
 
   return (
     <section aria-labelledby="lesson-title" className="mx-auto w-full max-w-3xl">
-      <nav aria-label="Lesson sections" className="mb-6">
-        <ol className="m-0 grid list-none gap-2 p-0" style={{ gridTemplateColumns: `repeat(${SECTIONS.length}, minmax(0, 1fr))` }}>
+      <nav aria-label="Lesson sections" className="mb-7">
+        <ol className="m-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 text-sm">
           {SECTIONS.map((s, k) => {
             const start = starts[k];
             const end = starts[k + 1] ?? SLIDES.length;
-            const fill = index >= end ? 1 : index < start ? 0 : (index - start + 1) / (end - start);
+            const done = index >= end;
             const current = s.id === slide.section;
             return (
               <li key={s.id}>
@@ -47,20 +45,17 @@ export function LessonView() {
                   type="button"
                   onClick={() => setIndex(start)}
                   aria-current={current ? "step" : undefined}
-                  aria-label={`Go to: ${s.title}`}
-                  className="group block w-full text-left"
+                  className={`flex items-center gap-2 py-1 font-semibold ${current ? "text-ink" : done ? "text-muted" : "text-muted/70 hover:text-ink"}`}
                 >
-                  <span className="block h-2 overflow-hidden rounded-full bg-rule">
-                    <span
-                      className="block h-full rounded-full motion-safe:transition-[width] motion-safe:duration-300"
-                      style={{ width: `${fill * 100}%`, background: "linear-gradient(90deg, var(--color-action), var(--color-high-vivid))" }}
-                    />
-                  </span>
                   <span
-                    className={`mt-1.5 hidden truncate text-xs font-bold sm:block ${current ? "text-action" : "text-muted group-hover:text-ink"}`}
+                    aria-hidden="true"
+                    className={`flex h-6 w-6 items-center justify-center rounded-full border-2 font-mono text-xs ${
+                      current ? "border-ink bg-ink text-white" : done ? "border-found bg-found text-white" : "border-rule"
+                    }`}
                   >
-                    {s.short}
+                    {done ? "✓" : k + 1}
                   </span>
+                  {s.short}
                 </button>
               </li>
             );
@@ -68,37 +63,32 @@ export function LessonView() {
         </ol>
       </nav>
 
-      <div className="rounded-3xl border border-rule bg-surface p-5 shadow-[0_18px_50px_-30px_rgb(29_26_57/0.45)] sm:p-8">
-        <h1 id="lesson-title" key={section.id} className="frame-enter m-0 text-[1.85rem] font-bold leading-tight sm:text-[2.3rem]">
-          {section.title}
-        </h1>
-        {showIntro && section.intro && <p className="mt-3 mb-0 max-w-[62ch] text-lg text-muted">{section.intro}</p>}
-        <div className="mt-6">
-          <SlideBody slide={slide} />
-        </div>
+      <p className="m-0 font-mono text-sm text-muted">
+        Part {sectionNo} of {SECTIONS.length}
+      </p>
+      <h1 id="lesson-title" key={section.id} className="frame-enter m-0 mt-1 text-[2rem] font-bold leading-tight sm:text-[2.5rem]">
+        {section.title}
+      </h1>
+      {showIntro && section.intro && <p className="mt-3 mb-0 max-w-[62ch] text-lg text-muted">{section.intro}</p>}
+
+      <div className="mt-7">
+        <SlideBody slide={slide} />
       </div>
 
-      <div className="mt-5 flex items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={back}
-          disabled={index === 0}
-          className="rounded-xl border border-rule bg-surface px-5 py-3 font-bold text-ink transition hover:border-action/40 disabled:opacity-40"
-        >
+      <div className="mt-8 flex items-center justify-between gap-3 border-t-2 border-ink/10 pt-5">
+        <button type="button" onClick={back} disabled={index === 0} className="btn-quiet px-5 py-2.5">
           Back
         </button>
-        <p className="m-0 text-sm text-muted">
-          <span className="hidden sm:inline">Arrow keys work too · </span>
-          <span className="font-mono">
-            {index + 1}/{SLIDES.length}
-          </span>
+        <p className="m-0 font-mono text-sm text-muted">
+          {index + 1} / {SLIDES.length}
+          <span className="hidden sm:inline"> · arrow keys work</span>
         </p>
         {isLast ? (
-          <Link href="/practice" className={PRIMARY}>
+          <Link href="/practice" className="btn-primary px-6 py-2.5">
             Start practice
           </Link>
         ) : (
-          <button type="button" onClick={next} className={`min-w-[8.5rem] ${PRIMARY}`}>
+          <button type="button" onClick={next} className="btn-primary min-w-[8rem] px-6 py-2.5">
             Next
           </button>
         )}
@@ -113,9 +103,9 @@ function SlideBody({ slide }: { slide: Slide }) {
   if (slide.kind === "trace")
     return (
       <div className="frame-enter grid gap-4">
-        <p className="m-0 text-lg">
-          Here&apos;s the search for {FOUND_DEMO.target} you just watched, one row per step. In practice you&apos;ll write
-          traces like this yourself.
+        <p className="m-0 max-w-[62ch] text-lg">
+          Here&apos;s the search for {FOUND_DEMO.target} you just watched, one row per step. This is exactly the kind of trace
+          you&apos;ll write in practice and in exams.
         </p>
         <TraceSteps trace={FOUND_DEMO} />
       </div>
@@ -123,21 +113,17 @@ function SlideBody({ slide }: { slide: Slide }) {
   if (slide.kind === "rules")
     return (
       <div className="frame-enter grid gap-5">
-        <ul className="m-0 grid list-none gap-2.5 p-0 text-lg">
+        <ol className="m-0 grid list-none gap-3 p-0 text-lg">
           {RULES.map((r, i) => (
             <li key={r} className="flex gap-3">
-              <span
-                className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg font-mono text-sm font-bold text-night"
-                style={{ background: ["var(--color-low-vivid)", "var(--color-mid-ring)", "var(--color-high-vivid)", "#a78bfa", "var(--color-found-vivid)"][i % 5] }}
-                aria-hidden="true"
-              >
-                {i + 1}
+              <span className="font-hand w-6 shrink-0 text-[1.7rem] font-bold leading-6 text-action" aria-hidden="true">
+                {i + 1}.
               </span>
               {r}
             </li>
           ))}
-        </ul>
-        <div className="rounded-2xl bg-paper p-4">
+        </ol>
+        <div className="card p-4">
           <ArrayStrip values={FOUND_DEMO.array} label={`Sorted array ${FOUND_DEMO.array.join(", ")}.`} />
           <p className="mt-3 mb-0 text-sm text-muted">
             {FOUND_DEMO.array.length} elements: at most {Math.floor(Math.log2(FOUND_DEMO.array.length)) + 1} middle elements to
@@ -147,20 +133,24 @@ function SlideBody({ slide }: { slide: Slide }) {
       </div>
     );
   return (
-    <div className="frame-enter stage-night overflow-hidden rounded-2xl">
-      <div className="stage-dots grid gap-5 p-6 sm:p-8">
-        <p className="m-0 max-w-[58ch] text-lg text-night-ink">
-          Next up: 50 questions, from your first mid all the way to rotated arrays. Miss one, lean on a hint, or take your
-          time, and it comes back a little later until it clicks. Your progress page shows how fast you&apos;re improving.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Link href="/practice" className={PRIMARY}>
-            Start the 50-question path
-          </Link>
-          <Link href="/challenge" className="rounded-xl border border-white/25 px-6 py-3 font-bold text-night-ink transition hover:bg-white/10">
-            Try the tutor challenge
-          </Link>
-        </div>
+    <div className="frame-enter grid gap-6 sm:grid-cols-[1fr_auto] sm:items-center">
+      <p className="m-0 max-w-[56ch] text-lg">
+        Next up: 50 questions, from your first mid all the way to rotated arrays. Miss one, lean on a hint, or take a while,
+        and it comes back a little later until it clicks. Your progress page tracks how fast you&apos;re getting.
+      </p>
+      <div className="sticky -rotate-1 p-5">
+        <p className="font-hand m-0 text-2xl leading-tight">to do:</p>
+        <p className="font-hand m-0 text-2xl leading-tight line-through decoration-2">watch the lesson</p>
+        <p className="font-hand m-0 text-2xl leading-tight">50 questions</p>
+        <p className="font-hand m-0 text-2xl leading-tight">tutor challenge</p>
+      </div>
+      <div className="flex flex-wrap gap-3 sm:col-span-2">
+        <Link href="/practice" className="btn-primary px-6 py-3">
+          Start the 50-question path
+        </Link>
+        <Link href="/challenge" className="btn-quiet px-6 py-3">
+          Try the tutor challenge
+        </Link>
       </div>
     </div>
   );
@@ -172,18 +162,18 @@ function Outcomes() {
   const last = demo.length - 1;
   return (
     <div className="frame-enter grid gap-3">
-      <Outcome icon="=" vivid="var(--color-found-vivid)" title="Middle element equals the target" result="Found. Stop here.">
+      <Outcome symbol="=" color="var(--color-found)" title="Middle element equals the target" result="Found. Stop here.">
         <ArrayStrip size="sm" values={demo} mid={m} found={m} label={`Middle element at index ${m} is the target.`} />
       </Outcome>
-      <Outcome icon="<" vivid="var(--color-low-vivid)" title="Middle element is smaller than the target" result="Search the right half: low = mid + 1">
+      <Outcome symbol="<" color="var(--color-low)" title="Middle element is smaller than the target" result="Search the right half: low = mid + 1">
         <ArrayStrip size="sm" values={demo} range={[m + 1, last]} low={m + 1} high={last} label={`Left half ruled out; low moves to ${m + 1}.`} />
       </Outcome>
-      <Outcome icon=">" vivid="var(--color-high-vivid)" title="Middle element is bigger than the target" result="Search the left half: high = mid - 1">
+      <Outcome symbol=">" color="var(--color-high)" title="Middle element is bigger than the target" result="Search the left half: high = mid - 1">
         <ArrayStrip size="sm" values={demo} range={[0, m - 1]} low={0} high={m - 1} label={`Right half ruled out; high moves to ${m - 1}.`} />
       </Outcome>
       <Outcome
-        icon="∅"
-        vivid="#a78bfa"
+        symbol="∅"
+        color="var(--color-warn)"
         title="low becomes greater than high"
         result={`Nothing left to search, so the target isn't there. Searching ${ABSENT_DEMO.target} ended with low = ${ABSENT_DEMO.endLow} and high = ${ABSENT_DEMO.endHigh}.`}
       >
@@ -200,19 +190,15 @@ function Outcomes() {
   );
 }
 
-function Outcome({ icon, vivid, title, result, children }: { icon: string; vivid: string; title: string; result: string; children: React.ReactNode }) {
+function Outcome({ symbol, color, title, result, children }: { symbol: string; color: string; title: string; result: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-rule bg-surface p-4">
+    <div className="card p-4">
       <div className="mb-3 flex items-start gap-3">
-        <span
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-mono text-lg font-bold text-night"
-          style={{ background: vivid }}
-          aria-hidden="true"
-        >
-          {icon}
+        <span className="sketch flex h-9 w-9 shrink-0 items-center justify-center font-mono text-lg font-bold" style={{ color }} aria-hidden="true">
+          {symbol}
         </span>
         <div>
-          <p className="m-0 font-bold">{title}</p>
+          <p className="m-0 font-semibold">{title}</p>
           <p className="m-0 text-muted">{result}</p>
         </div>
       </div>

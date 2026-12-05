@@ -1,44 +1,44 @@
 @import "tailwindcss";
 
 /*
- * Midpoint palette: violet for actions, mint for low, raspberry for high,
- * gold for mid, green for found. Each pointer colour has a text-safe ink
- * (>= 4.5:1 on white), a soft tint, and a vivid version for the 3D stage.
+ * Midpoint: the lecture whiteboard.
+ * A white board on a cool grey wall, worked in four markers and one highlighter:
+ *   ink   #16161d  boxes, text
+ *   blue  #1d4ed8  lo pointer, actions
+ *   orange#c2410c  hi pointer
+ *   red   #c81e3a  ruled out, wrong
+ *   green #0f7a50  found, correct
+ *   yellow#ffe14d  highlighter: the middle element
+ * Every text colour is >= 4.5:1 on white.
  */
 @theme static {
-  --color-paper: #f5f3fc;
+  --color-paper: #eceef1;
   --color-surface: #ffffff;
-  --color-ink: #1d1a39;
-  --color-muted: #55526e;
-  --color-rule: #e1ddf0;
+  --color-ink: #16161d;
+  --color-muted: #555865;
+  --color-rule: #d6d9df;
+  --color-frame: #c3c8d0;
 
-  --color-action: #5a3ee0;
-  --color-action-strong: #4429c4;
-  --color-action-soft: #ece8fe;
+  --color-action: #1d4ed8;
+  --color-action-strong: #1a3fae;
+  --color-action-soft: #e8eefd;
 
-  --color-low: #0a7566;
-  --color-low-soft: #dcf5ef;
-  --color-low-vivid: #2ad1b2;
-  --color-high: #a8306a;
-  --color-high-soft: #fde6ef;
-  --color-high-vivid: #ff6aa0;
-  --color-mid: #8a5300;
-  --color-mid-ring: #f6b31f;
-  --color-mid-soft: #fff3d6;
-  --color-found: #15793f;
-  --color-found-soft: #dcf6e5;
-  --color-found-vivid: #3ee08a;
-  --color-out: #8e8aa6;
-  --color-warn: #b8341f;
-  --color-warn-soft: #fde9e5;
+  --color-low: #1d4ed8;
+  --color-low-soft: #e8eefd;
+  --color-high: #c2410c;
+  --color-high-soft: #fdede4;
+  --color-mid: #16161d;
+  --color-mid-ring: #ffe14d;
+  --color-mid-soft: #fff7c7;
+  --color-found: #0f7a50;
+  --color-found-soft: #e0f4ea;
+  --color-out: #9b9ea8;
+  --color-warn: #c81e3a;
+  --color-warn-soft: #fde8eb;
+  --color-sticky: #fff1a6;
 
-  --color-night: #15113a;
-  --color-night-2: #2d2070;
-  --color-night-ink: #ece9ff;
-  --color-night-muted: #b3acdf;
-
-  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-bricolage), var(--font-atkinson), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-hand: var(--font-caveat), "Comic Sans MS", cursive;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
@@ -46,15 +46,12 @@
   color-scheme: light;
 }
 
-html {
+html,
+body {
   background: var(--color-paper);
 }
 
 body {
-  background:
-    radial-gradient(60rem 22rem at 85% -6rem, rgb(90 62 224 / 0.1), transparent 70%),
-    radial-gradient(40rem 18rem at -10% 0, rgb(42 209 178 / 0.09), transparent 70%),
-    var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: 1.0625rem;
@@ -62,162 +59,152 @@ body {
 }
 
 h1,
-h2,
-.font-display {
-  font-family: var(--font-display);
-  letter-spacing: -0.015em;
+h2 {
+  letter-spacing: -0.02em;
 }
 
 :focus-visible {
   outline: 3px solid var(--color-action);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: 4px;
+}
+
+.font-hand {
+  font-family: var(--font-hand);
+  letter-spacing: 0;
+}
+
+/* A plain board surface. */
+.card {
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-rule);
+  border-radius: 10px;
+}
+
+/* The whiteboard itself: an aluminium frame around a white surface. */
+.whiteboard {
+  background: var(--color-surface);
+  border: 7px solid var(--color-frame);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
+}
+
+/* Hand-drawn box: uneven corners, like a marker rectangle. */
+.sketch {
+  border: 2.5px solid currentColor;
+  border-radius: 14px 4px 12px 5px / 5px 12px 4px 14px;
+}
+.sketch-alt {
+  border-radius: 5px 13px 4px 11px / 12px 4px 13px 5px;
+}
+
+/* Buttons: solid marker colour with a pressed-down ink edge. */
+.btn-primary {
+  display: inline-block;
+  border-radius: 8px;
+  background: var(--color-action);
+  color: #fff;
+  font-weight: 700;
+  border: 2px solid var(--color-ink);
+  box-shadow: 0 3px 0 var(--color-ink);
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    background-color 120ms ease;
+}
+.btn-primary:hover {
+  background: var(--color-action-strong);
+}
+.btn-primary:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--color-ink);
+}
+.btn-primary:disabled {
+  opacity: 0.45;
+  transform: none;
+}
+
+.btn-quiet {
+  display: inline-block;
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: 700;
+  border: 2px solid var(--color-ink);
+}
+.btn-quiet:hover {
+  background: var(--color-paper);
+}
+.btn-quiet:disabled {
+  opacity: 0.4;
 }
 
 /* Ruled-out cells: hatched so "discarded" never depends on colour alone. */
 .cell-out {
-  background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgb(142 138 166 / 0.25) 5px 6px);
+  background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgb(155 158 168 / 0.28) 5px 6px);
 }
 
-/* ---------- 3D lesson stage ---------- */
-
-.stage-night {
-  background:
-    radial-gradient(120% 90% at 50% 0%, var(--color-night-2) 0%, var(--color-night) 70%),
-    var(--color-night);
-  color: var(--color-night-ink);
+/* Sticky note. */
+.sticky {
+  background: var(--color-sticky);
+  border-radius: 3px;
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.08),
+    0 10px 18px -12px rgb(0 0 0 / 0.35);
 }
 
-/* Faint dot field so the floor reads as a surface. */
-.stage-dots {
-  background-image: radial-gradient(rgb(236 233 255 / 0.13) 1px, transparent 1.4px);
-  background-size: 22px 22px;
-}
+/* ---------- motion (all optional) ---------- */
 
-.scene {
-  perspective: 1100px;
-  perspective-origin: 50% 0%;
-}
-
-.world {
-  transform-style: preserve-3d;
-  transform: rotateX(18deg);
-}
-
-.preserve {
-  transform-style: preserve-3d;
-}
-
-.block {
-  --d: 14px;
-  position: relative;
-  transform-origin: 50% 100%;
-  transform-style: preserve-3d;
-}
-
-.block-front {
-  position: relative;
-  transform: translateZ(var(--d));
-  border-radius: 12px;
-}
-
-.block-top {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: var(--d);
-  transform-origin: top center;
-  transform: rotateX(90deg);
-  border-radius: 10px 10px 4px 4px;
-}
-
-.block-shadow {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: -10px;
-  height: 18px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
+/* SVG strokes with pathLength="1" draw themselves in. */
+.draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .block {
-    transition: transform 650ms cubic-bezier(0.2, 0.85, 0.25, 1.25);
+  .draw {
+    stroke-dashoffset: 1;
+    animation: draw 520ms ease-out forwards;
   }
-  .block-front,
-  .block-top {
+  .draw-slow {
+    animation-duration: 800ms;
+  }
+  .slide {
     transition:
-      background-color 450ms ease,
-      box-shadow 450ms ease,
-      color 450ms ease,
-      border-color 450ms ease;
+      left 520ms cubic-bezier(0.3, 0.8, 0.3, 1),
+      width 520ms cubic-bezier(0.3, 0.8, 0.3, 1),
+      opacity 300ms ease;
   }
-  .glide {
-    transition:
-      left 600ms cubic-bezier(0.2, 0.85, 0.25, 1.15),
-      width 600ms cubic-bezier(0.2, 0.85, 0.25, 1.15),
-      opacity 400ms ease;
+  .ease-all {
+    transition: all 380ms ease;
   }
-  .pulse-gold {
-    animation: pulse-gold 1.4s ease-in-out infinite;
+  .swipe {
+    transform-origin: left center;
+    animation: swipe 380ms ease-out;
   }
-  .rise-in {
-    animation: rise-in 420ms cubic-bezier(0.2, 0.85, 0.25, 1.2);
+  .pop {
+    animation: pop 300ms ease-out;
   }
-  .confetti {
-    animation: burst 1100ms cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
-  }
-  .float {
-    animation: float 3.2s ease-in-out infinite;
+  .frame-enter {
+    animation: pop 240ms ease-out;
   }
 }
 
-@keyframes pulse-gold {
-  0%,
-  100% {
-    box-shadow:
-      0 0 0 3px rgb(246 179 31 / 0.9),
-      0 0 22px 6px rgb(246 179 31 / 0.45);
-  }
-  50% {
-    box-shadow:
-      0 0 0 5px rgb(246 179 31 / 1),
-      0 0 40px 14px rgb(246 179 31 / 0.65);
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
-@keyframes rise-in {
+@keyframes swipe {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes pop {
   from {
     opacity: 0;
-    transform: translateY(8px);
-  }
-}
-
-@keyframes burst {
-  0% {
-    opacity: 1;
-    transform: translate(-50%, -50%) rotate(0deg) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--r)) scale(0.6);
-  }
-}
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .frame-enter {
-    animation: rise-in 260ms ease-out;
+    transform: translateY(4px);
   }
 }
