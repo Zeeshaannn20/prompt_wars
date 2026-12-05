@@ -14,7 +14,7 @@ const jetbrains = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "Midpoint · Learn Binary Search by doing it",
-  description: "Watch Binary Search step by step, practise 50 questions that adapt to you, and track your progress.",
+  description: "Watch Binary Search step by step, practise questions that adapt to you, and track your progress.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

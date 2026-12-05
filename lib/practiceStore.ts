@@ -6,7 +6,7 @@
  * screen (Practice, Progress) reads the same state.
  */
 import { useSyncExternalStore } from "react";
-import { initialState, type PracticeState } from "./practice";
+import { initialState, sanitize, type PracticeState } from "./practice";
 
 const KEY = "midpoint.practice.v1";
 const SERVER_SNAPSHOT: PracticeState = initialState();
@@ -18,7 +18,7 @@ function load(): PracticeState {
     const raw = window.localStorage.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as PracticeState;
-      if (parsed?.v === 1 && Array.isArray(parsed.attempts) && Array.isArray(parsed.reviews)) return parsed;
+      if (parsed?.v === 1 && Array.isArray(parsed.attempts) && Array.isArray(parsed.reviews)) return sanitize(parsed);
     }
   } catch {
     // Private mode or blocked storage: start fresh, in memory only.

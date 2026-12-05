@@ -16,7 +16,7 @@ Midpoint is an AI learning companion built for the PromptWars challenge **"The A
 |---|---|---|
 | **Tutor challenge** | `/challenge` | The required exercise: 3 turns, up to 2 hints, 1 clarifying question, Show Solution, label + next step, Start New Run. Open without any account. |
 | Learn | `/learn` | A step-by-step animated lesson. Each press of Next moves the search one step (range, mid, comparison, discarded half). It uses only the concept card's own test arrays (§3F), never the practice problem. |
-| Practice | `/practice` | An optional question path with adaptive repeats and timing. |
+| Practice | `/practice` | An optional path of 38 core Binary Search questions in 3 levels, with adaptive repeats and timing. |
 | Dashboard / Analytics | `/dashboard`, `/progress` | Next step, lesson and practice progress, repeats, time per question. |
 | Homepage | `/` | What the product is, with a live demo of the search. |
 
@@ -28,7 +28,7 @@ There are no accounts. Lesson and practice progress are stored only in the brows
 - **Tailwind CSS 4**: styling, with a 4-colour palette checked for colour-blind safety.
 - **Gemini API (free tier)**: `gemini-flash-lite-latest`, then `gemini-flash-latest`, with optional backup keys; **Groq** (free tier) is an optional extra provider.
 - **Zod**: validates every AI response before it is used.
-- **Vitest**: 73 automated tests.
+- **Vitest**: 75 automated tests.
 - **Vercel Hobby**: free hosting with serverless functions.
 
 No paid services, external datasets or extra learning material are used.
@@ -151,14 +151,14 @@ All prompts are in [`lib/prompts.ts`](lib/prompts.ts).
 npm test
 ```
 
-73 tests across 5 files:
+75 tests across 5 files:
 
 | File | Tests | Covers |
 |---|---|---|
 | `tests/flow.test.ts` | 17 | The judge scenarios, clarification cap, answer leaks, signed state |
 | `tests/ai.test.ts` | 30 | Provider fallback, backup keys, time budget, invalid JSON, leak check, injection, extraction, API route limits |
-| `tests/questions.test.ts` | 15 | Question bank traces checked against the real algorithm |
-| `tests/practice.test.ts` | 6 | Adaptive repeat scheduling and analytics |
+| `tests/questions.test.ts` | 16 | Question bank traces checked against the real algorithm; bank limited to core Binary Search |
+| `tests/practice.test.ts` | 7 | Adaptive repeat scheduling, analytics, cleaning old saved progress |
 | `tests/animation.test.ts` | 5 | Lesson animation correctness; the lesson never shows the practice answer |
 
 The AI is mocked in tests, so they run without a key or network.
@@ -192,5 +192,5 @@ tests/                     Vitest suites
 - The regex parser handles common phrasings; unusual formats rely on the AI extractor, so they are graded best when the AI is available.
 - The rate limit is per server instance, not global.
 - Free-tier AI quotas can run out under heavy load; the tutor then switches to labelled offline mode.
-- The optional Practice path goes beyond the single concept-card exercise. The required tutoring experience is the Tutor challenge.
+- The optional Practice path adds 38 extra questions on core Binary Search only (mid calculation, pointer updates, full traces, not-found and edge cases), built on the concept card's rules. The required tutoring experience is the Tutor challenge.
 - Lesson and practice progress are stored per browser, so they don't sync across devices.

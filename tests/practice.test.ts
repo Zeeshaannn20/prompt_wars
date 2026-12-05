@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analytics, initialState, startNext, submit, type PracticeState } from "@/lib/practice";
+import { analytics, initialState, sanitize, startNext, submit, type PracticeState } from "@/lib/practice";
 import { QUESTIONS } from "@/lib/questions";
 
 /** Serve the next question and answer it. */
@@ -74,6 +74,29 @@ describe("adaptive path", () => {
     let s = initialState();
     let guard = 0;
     while (!analytics(s).finished && guard++ < 500) s = answer(s, true).s;
-    expect(analytics(s)).toMatchObject({ mastered: 50, answered: 50, finished: true });
+    expect(analytics(s)).toMatchObject({ mastered: QUESTIONS.length, answered: QUESTIONS.length, finished: true });
+  });
+});
+
+describe("saved progress from before the bank was trimmed", () => {
+  it("drops attempts, reviews and the current question for removed questions", () => {
+    const old: PracticeState = {
+      v: 1,
+      nextNew: 50,
+      attempts: [
+        { qid: "BS-L1-01", seq: 1, ms: 5000, outcome: "correct", wrongTries: 0, hintsUsed: 0, isRepeat: false, slow: false },
+        { qid: "BS-L4-05", seq: 2, ms: 9000, outcome: "wrong", wrongTries: 2, hintsUsed: 1, isRepeat: false, slow: false },
+      ],
+      reviews: [{ qid: "BS-L4-05", dueAt: 4, reason: "wrong" }],
+      mastered: ["BS-L1-01", "BS-L4-01"],
+      current: { qid: "BS-L4-06", isRepeat: false, tries: 0 },
+    };
+    const s = sanitize(old);
+    expect(s.attempts.map((a) => a.qid)).toEqual(["BS-L1-01"]);
+    expect(s.reviews).toEqual([]);
+    expect(s.mastered).toEqual(["BS-L1-01"]);
+    expect(s.current).toBeNull();
+    expect(s.nextNew).toBe(QUESTIONS.length);
+    expect(() => analytics(s)).not.toThrow();
   });
 });

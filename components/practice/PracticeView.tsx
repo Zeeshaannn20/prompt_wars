@@ -14,7 +14,7 @@ import {
   type Analytics,
   type AttemptRecord,
 } from "@/lib/practice";
-import { expectedFor, fieldsFor, QUESTION_BY_ID, QUESTIONS, type Question } from "@/lib/questions";
+import { expectedFor, fieldsFor, LEVELS, QUESTION_BY_ID, QUESTIONS, type Question } from "@/lib/questions";
 
 interface LastResult {
   attempt: AttemptRecord;
@@ -82,11 +82,11 @@ function Intro({ a, onStart }: { a: Analytics; onStart: () => void }) {
   return (
     <section className="card p-6 sm:p-8">
       <h1 className="m-0 text-[1.75rem] font-bold leading-tight sm:text-[2.1rem]">
-        {fresh ? "50 questions, basic to advanced" : "Pick up where you left off"}
+        {fresh ? `${QUESTIONS.length} questions, basic to edge cases` : "Pick up where you left off"}
       </h1>
       <p className="mt-3 max-w-[60ch] text-lg">
         {fresh
-          ? `You'll work through ${next} Binary Search questions in four levels. Get one wrong, need a hint, or take a long time, and it comes back a few questions later until you've got it.`
+          ? `You'll work through ${next} Binary Search questions in ${LEVELS.length} levels. Get one wrong, need a hint, or take a long time, and it comes back a few questions later until you've got it.`
           : `You've answered ${a.answered} questions and mastered ${a.mastered} of ${a.total}.`}
       </p>
       <ul className="mt-4 mb-6 grid list-none gap-2 p-0 text-muted">
@@ -223,7 +223,7 @@ function Finished({ a }: { a: Analytics }) {
   return (
     <section className="rounded-lg border-2 border-found bg-surface p-6 sm:p-8">
       <h1 className="m-0 text-[1.9rem] font-bold leading-tight">
-        {a.mastered === a.total ? "You've mastered all 50 questions" : "You've finished the path"}
+        {a.mastered === a.total ? `You've mastered all ${a.total} questions` : "You've finished the path"}
       </h1>
       <p className="mt-3 text-lg">
         {a.answered} questions answered, {a.repeats} of them repeats, at an average of {formatMs(a.avgMs)} each.

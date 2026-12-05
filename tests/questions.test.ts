@@ -3,8 +3,9 @@ import { binarySearchTrace } from "@/lib/concept";
 import { expectedFor, fieldsFor, gradeAnswer, LEVELS, QUESTIONS } from "@/lib/questions";
 
 describe("question bank", () => {
-  it("has 50 questions in order, matching the level counts", () => {
-    expect(QUESTIONS).toHaveLength(50);
+  it("has 38 core questions in 3 levels, in order, matching the level counts", () => {
+    expect(QUESTIONS).toHaveLength(38);
+    expect(LEVELS.map((l) => l.level)).toEqual([1, 2, 3]);
     QUESTIONS.forEach((q, i) => expect(q.order).toBe(i + 1));
     for (const l of LEVELS) expect(QUESTIONS.filter((q) => q.level === l.level)).toHaveLength(l.count);
   });
@@ -52,5 +53,12 @@ describe("question bank", () => {
     const q = QUESTIONS.find((q) => q.id === "BS-L2-01")!;
     const r = gradeAnswer(q, { mid: "3", value: "12", newLow: "3", newHigh: "6" });
     expect(r).toEqual({ correct: false, wrong: ["newLow"] });
+  });
+});
+
+describe("scope", () => {
+  it("contains only the core Binary Search levels (no advanced applications)", () => {
+    expect(QUESTIONS.every((q) => q.level <= 3)).toBe(true);
+    expect(QUESTIONS.some((q) => /rotated|banana|matrix|capacity|peak/i.test(q.question))).toBe(false);
   });
 });

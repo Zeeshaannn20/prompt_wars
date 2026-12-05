@@ -2,7 +2,7 @@ import Link from "next/link";
 import { MarketingNav } from "@/components/home/MarketingNav";
 import { MiniDemo } from "@/components/home/MiniDemo";
 import { Logo } from "@/components/shell/Brand";
-import { LEVELS } from "@/lib/questions";
+import { LEVELS, QUESTIONS } from "@/lib/questions";
 
 const STEPS = [
   {
@@ -125,7 +125,7 @@ export default function HomePage() {
             {[
               ["3", "attempts per tutor run"],
               ["2", "progressive hints, max"],
-              ["50", "practice questions"],
+              [String(QUESTIONS.length), "practice questions"],
               ["0", "answers handed to you"],
             ].map(([n, l]) => (
               <div key={l} className="px-2 py-8 md:px-8">
@@ -223,14 +223,14 @@ export default function HomePage() {
 
         {/* levels */}
         <section id="levels" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
-          <h2 className="m-0 text-3xl font-extrabold tracking-tight sm:text-4xl">Four levels, basic to advanced</h2>
-          <ol className="mt-10 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">
+          <h2 className="m-0 text-3xl font-extrabold tracking-tight sm:text-4xl">{LEVELS.length} levels, from first steps to edge cases</h2>
+          <ol className="mt-10 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
             {LEVELS.map((l) => (
               <li key={l.level} className="card flex flex-col p-5">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-action">Level {l.level}</span>
-                  <span className="flex gap-1" role="img" aria-label={`Difficulty ${l.level} of 4`}>
-                    {[1, 2, 3, 4].map((k) => (
+                  <span className="flex gap-1" role="img" aria-label={`Difficulty ${l.level} of ${LEVELS.length}`}>
+                    {LEVELS.map((x) => x.level).map((k) => (
                       <span key={k} className={`h-1.5 w-4 rounded-full ${k <= l.level ? "bg-action" : "bg-subtle"}`} />
                     ))}
                   </span>

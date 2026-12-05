@@ -56,6 +56,22 @@ export function initialState(): PracticeState {
   return { v: 1, nextNew: 0, reviews: [], attempts: [], mastered: [], current: null };
 }
 
+/**
+ * Drop saved progress that refers to questions no longer in the bank
+ * (e.g. after the bank is trimmed), so analytics never looks up a missing id.
+ */
+export function sanitize(s: PracticeState): PracticeState {
+  const known = (qid: string) => QUESTION_BY_ID.has(qid);
+  return {
+    ...s,
+    nextNew: Math.min(s.nextNew, QUESTIONS.length),
+    attempts: s.attempts.filter((a) => known(a.qid)),
+    reviews: s.reviews.filter((r) => known(r.qid)),
+    mastered: s.mastered.filter(known),
+    current: s.current && known(s.current.qid) ? s.current : null,
+  };
+}
+
 /** Next question to serve, without changing state. */
 export function peekNext(s: PracticeState): { qid: string; isRepeat: boolean } | null {
   const done = s.attempts.length;

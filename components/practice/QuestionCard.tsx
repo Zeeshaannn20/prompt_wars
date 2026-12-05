@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ArrayStrip } from "../ArrayStrip";
-import { fieldsFor, gradeAnswer, type Field, type Question } from "@/lib/questions";
+import { fieldsFor, gradeAnswer, QUESTIONS, type Field, type Question } from "@/lib/questions";
 import type { ReviewReason } from "@/lib/practice";
 
 const REPEAT_NOTE: Record<ReviewReason, string> = {
@@ -54,12 +54,12 @@ export function QuestionCard({ question: q, isRepeat, repeatReason, tries, elaps
       aria-labelledby="q-text"
     >
       <div className="-mx-5 -mt-5 mb-5 h-1.5 overflow-hidden rounded-t-[14px] bg-subtle sm:-mx-7 sm:-mt-7" aria-hidden="true">
-        <div className="h-full bg-action" style={{ width: `${(q.order / 50) * 100}%` }} />
+        <div className="h-full bg-action" style={{ width: `${(q.order / QUESTIONS.length) * 100}%` }} />
       </div>
       <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
         <span className="rounded-full bg-action-soft px-2.5 py-0.5 font-semibold text-action-strong">Level {q.level}</span>
         <span className="font-semibold text-muted">{q.levelName}</span>
-        <span className="text-muted">· Question {q.order} of 50</span>
+        <span className="text-muted">· Question {q.order} of {QUESTIONS.length}</span>
         {isRepeat && <span className="rounded-full bg-mid-ring px-2.5 py-0.5 font-bold text-ink">Repeat</span>}
         <span
           className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-paper px-2.5 py-0.5 font-mono tabular-nums text-muted"

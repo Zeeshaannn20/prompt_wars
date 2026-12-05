@@ -7,6 +7,7 @@ import { TraceSteps } from "../TraceSteps";
 import { SearchStage } from "./SearchStage";
 import { ABSENT_DEMO, FOUND_DEMO, RULES, SECTION_START, SECTIONS, SLIDES, type Slide } from "@/lib/lesson";
 import { recordLessonSlide } from "@/lib/lessonStore";
+import { QUESTIONS } from "@/lib/questions";
 
 export function LessonView() {
   const [index, setIndex] = useState(0);
@@ -141,12 +142,12 @@ function SlideBody({ slide }: { slide: Slide }) {
   return (
     <div className="frame-enter card grid gap-5 p-6">
       <p className="m-0 max-w-[58ch] text-lg">
-        Next: 50 questions, from your first mid to rotated arrays. Miss one, use a hint, or take a while, and it comes back a
+        Next: {QUESTIONS.length} questions, from your first mid to full traces and edge cases. Miss one, use a hint, or take a while, and it comes back a
         little later until it sticks. Your dashboard tracks how you&apos;re improving.
       </p>
       <div className="flex flex-wrap gap-3">
         <Link href="/practice" className="btn-primary px-6 py-3">
-          Start the 50-question path
+          Start the {QUESTIONS.length}-question path
         </Link>
         <Link href="/challenge" className="btn-quiet px-6 py-3">
           Try the tutor challenge
